@@ -1,0 +1,18 @@
+{
+  "name": "analyst-tycoon",
+  "private": true,
+  "description": "Interview trainer for product analysts in iGaming (single index.html)",
+  "scripts": {
+    "serve": "python -m http.server 8765 --bind 127.0.0.1",
+    "test": "node tests/test.js",
+    "test:cases": "node tests/cases_only.js",
+    "test:sql": "node tests/sql_only.js",
+    "test:hold": "node tests/recalc_hold.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

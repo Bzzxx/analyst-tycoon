@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyst Tycoon — тренажер продуктового аналітика</title>
+<meta name="description" content="Тренажер до співбесіди продуктового аналітика в iGaming у стилі парку атракціонів: воронка конверсії до FTD, когорти retention, GGR і hold, A/B-тест і SRM, мала вибірка, кейс від менеджера, каса формул, баг у SQL.">
+<meta property="og:title" content="Analyst Tycoon: тренажер продуктового аналітика в iGaming">
+<meta property="og:description" content="Вісім атракціонів для підготовки до співбесіди: воронка до FTD, когорти retention, GGR, A/B-тест і SRM, мала вибірка, кейс від менеджера, формули, баг у SQL.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bzzxx.github.io/analyst-tycoon/">
+<meta property="og:image" content="https://bzzxx.github.io/analyst-tycoon/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Nunito";src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
+:root{
+  --sky1:#dbe3de; --sky2:#f1f3ee; --g1:#2b6b66; --g2:#5e948d; --g3:#0e3d3b;
+  --track:#3b2a20; --track2:#7a5a3e; --ink:#142020; --ink2:#45535a; --paper:#f2f0e9;
+  --card:#ffffff; --line:#d8d5ca;
+  --s0:#818a8d; --s1:#0f5f98; --s2:#a86d14; --s3:#1c7558; --bad:#b02d49; --good:#1c7558; --warn:#d9a93a;
+  --accent:#8a5d0f;
+  --good-bg:#e8f1ee; --bad-bg:#f9eef0; --warn-bg:#f9f1df; --info-bg:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-weight:800}
+header{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));padding:18px 16px 70px}
+header h1{margin:0;font-size:clamp(22px,5vw,34px);letter-spacing:.5px;text-shadow:0 2px 0 #fff8}
+header p{margin:4px 0 0;max-width:720px;color:var(--ink2)}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+header .deco{position:absolute;right:16px;bottom:2px;width:220px;height:70px;overflow:visible;pointer-events:none}
+.scorebar{position:absolute;top:14px;right:14px;background:#fffc;border-radius:10px;padding:6px 10px;font-weight:700;box-shadow:0 2px 0 #0002;display:flex;align-items:center;gap:8px}
+#langBtn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:2px 8px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+@media (max-width:520px){header h1{padding-right:120px}}
+nav{position:sticky;top:0;z-index:5;background:var(--g3);display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:thin}
+nav button{flex:0 0 auto;border:0;border-radius:8px;padding:8px 12px;background:var(--g1);color:#fff;font-weight:600;cursor:pointer;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+nav button.on{background:var(--warn);color:var(--ink)}
+nav button .done{margin-left:4px}
+main{max-width:980px;margin:0 auto;padding:16px}
+section.ride{display:none}
+section.ride.on{display:block}
+h2{margin:6px 0 4px;font-size:clamp(20px,4vw,26px)}
+.lead{color:var(--ink2);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 #0000000d}
+.card h3{margin:0 0 6px;font-size:17px}
+details.card summary{cursor:pointer;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.btn{border:0;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;font-size:15px}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.y{background:var(--warn);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=number]{font:inherit;padding:7px;border-radius:8px;border:2px solid var(--ink);background:#fff}
+input[type=range]{accent-color:var(--accent)}
+.stage svg{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(var(--sky2),var(--card))}
+.stats{display:flex;flex-wrap:wrap;row-gap:8px;margin-top:8px}
+.stat{flex:1 1 120px;padding:0 12px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat small:first-child{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;color:var(--ink)}
+.stat small{color:var(--ink2)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.opt:hover{background:var(--warn-bg)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--good-bg);border-left:5px solid var(--good)}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb.mid{background:var(--warn-bg);border-left:5px solid var(--warn)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--ink);color:#e9f1f7;padding:10px 12px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%)}
+.heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px}
+.heat th{font-weight:600;color:var(--ink2);padding:2px}
+.heat td{height:34px;text-align:center;border-radius:6px;background:var(--line);transition:background .4s,transform .3s}
+.heat td.new{transform:scale(1.12)}
+.heat td.na{background:transparent}
+.heat-wrap{overflow-x:auto;background:linear-gradient(to right,var(--card) 30%,transparent),linear-gradient(to left,var(--card) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,#0002,transparent),radial-gradient(farthest-side at 100% 50%,#0002,transparent) 100% 0;background-repeat:no-repeat;background-size:24px 100%,24px 100%,10px 100%,10px 100%;background-attachment:local,local,scroll,scroll}
+@media (max-width:480px){.heat{font-size:11px;border-spacing:2px}.heat th,.heat td{padding:1px}.heat td{height:28px}}
+.log{font-size:14px}
+.log div{padding:6px 8px;border-left:4px solid var(--s1);background:var(--info-bg);margin:6px 0;border-radius:6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--paper);font-size:13px;margin-right:4px}
+.muted{color:var(--ink2);font-size:14px}
+footer{text-align:center;color:var(--ink2);font-size:13px;padding:24px 12px}
+footer a{color:var(--s1)}
+footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Analyst Tycoon</h1>
+  <p data-i18n="hdr.p">Парк продуктової аналітики: воронки, retention, GGR, A/B-тести, кейси менеджера, формули і SQL. На кожному атракціоні приймаєш рішення, як на співбесіді.</p>
+  <div class="scorebar"><span id="scorebar">⭐ 0</span><button id="langBtn" type="button" aria-label="Switch language / Змінити мову">EN</button></div>
+  <svg class="hills" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="0,70 0,40 90,10 170,38 260,5 360,42 450,18 540,44 640,8 740,40 830,16 920,36 1000,20 1000,70" fill="var(--g2)"/>
+    <polygon points="0,70 0,52 120,30 230,55 330,34 470,58 600,32 720,56 850,38 1000,54 1000,70" fill="var(--g1)"/>
+    <polygon points="90,10 130,28 170,38" fill="#8eb4af"/><polygon points="260,5 300,30 360,42" fill="#8eb4af"/>
+    <polygon points="640,8 690,26 740,40" fill="#8eb4af"/>
+  </svg>
+  <svg class="deco" viewBox="0 0 220 70" aria-hidden="true">
+    <g transform="rotate(-12 70 46)"><rect x="54" y="24" width="32" height="44" rx="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><polygon points="70,55 61,46 61,42 64,39 67,39 70,42 73,39 76,39 79,42 79,46" fill="var(--bad)"/></g>
+    <g><polygon points="124.9,59.4 117.4,66.9 106.6,66.9 99.1,59.4 99.1,48.6 106.6,41.1 117.4,41.1 124.9,48.6" fill="var(--bad)" stroke="var(--ink)" stroke-width="1"/><polygon points="120.0,57.3 115.3,62.0 108.7,62.0 104.0,57.3 104.0,50.7 108.7,46.0 115.3,46.0 120.0,50.7" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3.4 3.4"/></g>
+    <g><polygon points="154.9,59.4 147.4,66.9 136.6,66.9 129.1,59.4 129.1,48.6 136.6,41.1 147.4,41.1 154.9,48.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><polygon points="150.0,57.3 145.3,62.0 138.7,62.0 134.0,57.3 134.0,50.7 138.7,46.0 145.3,46.0 150.0,50.7" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3.4 3.4"/></g>
+    <g><polygon points="184.9,59.4 177.4,66.9 166.6,66.9 159.1,59.4 159.1,48.6 166.6,41.1 177.4,41.1 184.9,48.6" fill="#725098" stroke="var(--ink)" stroke-width="1"/><polygon points="180.0,57.3 175.3,62.0 168.7,62.0 164.0,57.3 164.0,50.7 168.7,46.0 175.3,46.0 180.0,50.7" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3.4 3.4"/></g>
+    <g><polygon points="214.9,59.4 207.4,66.9 196.6,66.9 189.1,59.4 189.1,48.6 196.6,41.1 207.4,41.1 214.9,48.6" fill="var(--s3)" stroke="var(--ink)" stroke-width="1"/><polygon points="210.0,57.3 205.3,62.0 198.7,62.0 194.0,57.3 194.0,50.7 198.7,46.0 205.3,46.0 210.0,50.7" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3.4 3.4"/></g>
+  </svg>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+
+<!-- 1. FUNNEL -->
+<section class="ride" id="r-funnel" data-title="1. Воронка" data-title-en="1. Funnel">
+  <h2 data-i18n="f.h2">Атракціон 1. Воронка конверсії з реєстрації до FTD</h2>
+  <p class="lead" data-i18n="f.lead">Кожен вагончик — це гравець. На кожній станції він або їде далі (і змінює колір), або падає з колії. Завдання: за тим, де падають вагончики, знайти причину просідання.</p>
+  <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
+    <div data-i18n="f.comp">
+    <p><b>Конверсія</b> = FTD / реєстрації за N днів. Завжди уточнюй вікно (наприклад, 7 днів) і знаменник.</p>
+    <p><b>Розклад на кроки:</b> реєстрація, KYC, спроба депозиту, успішний депозит (FTD). Загальна конверсія = добуток конверсій кроків.</p>
+    <ul>
+      <li>Спроб депозиту стільки ж, а успішних менше: платіжка або конкретний PSP.</li>
+      <li>Менше проходять KYC: змінився флоу або KYC-провайдер.</li>
+      <li>Усі кроки рівномірно трохи нижчі: інший склад трафіку.</li>
+    </ul>
+    </div>
+  </details>
+  <div class="card stage">
+    <svg id="fSvg" viewBox="0 0 800 300" role="img" aria-label="Воронка у вигляді американських гірок" data-aria-en="Funnel as a roller coaster"></svg>
+    <div class="legend">
+      <span><i style="background:var(--s0)"></i><span data-i18n="f.lg0">зареєстрований</span></span>
+      <span><i style="background:var(--s1)"></i><span data-i18n="f.lg1">пройшов KYC</span></span>
+      <span><i style="background:var(--s2)"></i><span data-i18n="f.lg2">спробував депозит</span></span>
+      <span><i style="background:var(--s3)"></i>FTD</span>
+      <span><i style="background:var(--bad)"></i><span data-i18n="f.lg4">відпав</span></span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="fPlay">▶ Старт</button>
+      <button class="btn alt" id="fStep" data-i18n="f.step">+10 гравців</button>
+      <button class="btn alt" id="fReset" data-i18n="reset">↺ Скинути</button>
+      <label class="muted"><span data-i18n="speed">Швидкість</span> <input type="range" id="fSpeed" min="1" max="5" value="3"></label>
+      <label class="muted"><span data-i18n="scen">Сценарій</span>
+        <select id="fScen">
+          <option value="normal" data-i18n="f.o.normal">Норма</option>
+          <option value="psp" data-i18n="f.o.psp">Впав PSP</option>
+          <option value="kyc" data-i18n="f.o.kyc">Зламався KYC</option>
+          <option value="traffic" data-i18n="f.o.traffic">Гірший трафік</option>
+        </select></label>
+      <button class="btn y" id="fMystery" data-i18n="mystery">🎲 Загадка</button>
+    </div>
+    <div class="stats" id="fStats"></div>
+    <p class="muted" data-i18n="f.norm">Норма для порівняння: KYC 70%; спроба депозиту 55% від KYC; FTD 80% від спроб.</p>
+  </div>
+  <div class="card hidden" id="fQuiz">
+    <h3 data-i18n="f.qh">Загадка: що сталося з воронкою?</h3>
+    <p class="muted" id="fQuizHint" data-i18n="f.qhint">Зачекай, поки зареєструється хоча б 60 гравців, і порівняй кроки з нормою.</p>
+    <div class="opts" id="fOpts"></div>
+    <div class="fb" id="fFb"></div>
+  </div>
+  <div class="card hidden" id="fNext">
+    <h3 data-i18n="next">Що далі?</h3>
+    <p class="muted" id="fNextHint" data-i18n="f.nhint">Сценарій відомий — тепер питання, що з ним робити. Запусти воронку й набери хоча б 60 реєстрацій.</p>
+    <div id="fNextQ"></div>
+  </div>
+</section>
+
+<!-- 2. RETENTION -->
+<section class="ride" id="r-ret" data-title="2. Retention" data-title-en="2. Retention">
+  <h2 data-i18n="r.h2">Атракціон 2. Когорти retention</h2>
+  <p class="lead" data-i18n="r.lead">Рядок — когорта (тиждень реєстрації), стовпець — тиждень життя гравця. Тиснеш «Старт», і календар іде вперед, а клітинки заповнюються. Головне питання: просіли рядки (нові когорти) чи діагональ (одна календарна дата для всіх)?</p>
+  <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
+    <div data-i18n="r.comp">
+    <p><b>Retention Dn</b> = активні в день N / розмір когорти. Classic — рівно в день N, rolling — у будь-який із днів 1–N. Кажи, який саме рахуєш.</p>
+    <ul>
+      <li><b>Просіли тільки нові когорти</b> (нижні рядки): залучення або онбординг: новий канал, гірший трафік, змінений перший досвід.</li>
+      <li><b>Просіли всі когорти в одну календарну дату</b> (діагональ): подія в продукті: реліз, інцидент, змінені бонусні правила.</li>
+      <li>Неповні когорти не порівнюй: для D7 потрібні 7 повних днів.</li>
+    </ul>
+    </div>
+  </details>
+  <div class="card">
+    <div class="heat-wrap"><table class="heat" id="rTable"></table></div>
+    <div class="controls">
+      <button class="btn" id="rPlay">▶ Старт</button>
+      <button class="btn alt" id="rStep" data-i18n="weekStep">Тиждень +1</button>
+      <button class="btn alt" id="rReset" data-i18n="reset">↺ Скинути</button>
+      <label class="muted"><span data-i18n="scen">Сценарій</span>
+        <select id="rScen">
+          <option value="normal" data-i18n="f.o.normal">Норма</option>
+          <option value="new" data-i18n="r.o.new">Просіли нові когорти</option>
+          <option value="event" data-i18n="r.o.event">Подія в одну дату</option>
+        </select></label>
+      <button class="btn y" id="rMystery" data-i18n="mystery">🎲 Загадка</button>
+    </div>
+    <p class="muted" id="rWeek">Календарний тиждень: 0</p>
+  </div>
+  <div class="card hidden" id="rQuiz">
+    <h3 data-i18n="r.qh">Загадка: що з retention?</h3>
+    <p class="muted" data-i18n="r.qhint">Доведи календар хоча б до тижня 11, тоді відповідай.</p>
+    <div class="opts" id="rOpts"></div>
+    <div class="fb" id="rFb"></div>
+  </div>
+  <div class="card hidden" id="rNext">
+    <h3 data-i18n="next">Що далі?</h3>
+    <p class="muted" id="rNextHint" data-i18n="r.nhint">Сценарій відомий — тепер питання, що з ним робити. Доведи календар хоча б до тижня 11.</p>
+    <div id="rNextQ"></div>
+  </div>
+</section>
+
+<!-- 3. GGR -->
+<section class="ride" id="r-ggr" data-title="3. GGR і hold" data-title-en="3. GGR & hold">
+  <h2 data-i18n="g.h2">Атракціон 3. GGR = гравці × ставки на гравця × hold</h2>
+  <p class="lead" data-i18n="g.lead">GGR упав. Розклади його на три множники й знайди, який саме впав. Якщо тільки hold — це волатильність, а не проблема продукту.</p>
+  <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
+    <div data-i18n="g.comp">
+    <p><b>GGR</b> = ставки − виграші. <b>Hold</b> = GGR / ставки = 1 − RTP. Слот з RTP 96% має теоретичний hold 4%.</p>
+    <p>Фактичний hold на короткій дистанції «гуляє»: джекпот або великий виграш хайролера може опустити його до 1% чи нижче нуля. Зазвичай за кілька тижнів він повертається до теоретичного.</p>
+    <p><b>NGR</b> = GGR − бонуси − податки/збори (формула різна в кожній компанії, перепитуй).</p>
+    </div>
+  </details>
+  <div class="card stage">
+    <svg id="gSvg" viewBox="0 0 800 330" role="img" aria-label="GGR по тижнях і три множники" data-aria-en="Weekly GGR and three factors"></svg>
+    <div class="controls">
+      <button class="btn" id="gPlay">▶ Старт</button>
+      <button class="btn alt" id="gStep" data-i18n="weekStep">Тиждень +1</button>
+      <button class="btn alt" id="gReset" data-i18n="reset">↺ Скинути</button>
+      <label class="muted"><span data-i18n="scen">Сценарій</span>
+        <select id="gScen">
+          <option value="normal" data-i18n="f.o.normal">Норма</option>
+          <option value="players" data-i18n="g.o.players">Менше гравців</option>
+          <option value="bets" data-i18n="g.o.bets">Менше ставлять</option>
+          <option value="hold" data-i18n="g.o.hold">Джекпот (hold)</option>
+        </select></label>
+      <button class="btn y" id="gMystery" data-i18n="mystery">🎲 Загадка</button>
+    </div>
+    <div class="stats" id="gStats"></div>
+  </div>
+  <div class="card hidden" id="gQuiz">
+    <h3 data-i18n="g.qh">Загадка: чому впав GGR?</h3>
+    <p class="muted" data-i18n="g.qhint">Доведи хоча б до тижня 7, тоді відповідай.</p>
+    <div class="opts" id="gOpts"></div>
+    <div class="fb" id="gFb"></div>
+  </div>
+  <div class="card hidden" id="gNext">
+    <h3 data-i18n="next">Що далі?</h3>
+    <p class="muted" id="gNextHint" data-i18n="g.nhint">Сценарій відомий — тепер питання, що з ним робити. Доведи хоча б до тижня 7.</p>
+    <div id="gNextQ"></div>
+  </div>
+</section>
+
+<!-- 4. AB -->
+<section class="ride" id="r-ab" data-title="4. A/B-тест" data-title-en="4. A/B test">
+  <h2 data-i18n="a.h2">Атракціон 4. A/B-тест: підглядання і SRM</h2>
+  <p class="lead" data-i18n="a.lead">Кожен день у групи A і B приходять гравці. Ти бачиш p-value щодня, але рішення варто приймати лише в запланований день. Подивись, як часто p-value падає нижче 0.05 навіть без жодного ефекту.</p>
+  <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
+    <div data-i18n="a.comp">
+    <ol>
+      <li><b>Гіпотеза й одна головна метрика</b> + guardrail-метрики (NGR, виведення коштів).</li>
+      <li><b>Рандомізація по гравцю.</b> Розмір вибірки заздалегідь: baseline, MDE, α = 0.05, power = 0.8. Тривалість — повні тижні.</li>
+      <li><b>Спершу SRM:</b> chi-square тест порівнює реальний розподіл з планом 50/50. Якщо p &lt; 0.01, розподіл зламаний і результатам не віримо.</li>
+      <li><b>Тест і рішення:</b> конверсія: z-test для пропорцій; дохід: Welch t-test або bootstrap. Lift з довірчим інтервалом.</li>
+    </ol>
+    <p><b>Підглядання:</b> якщо щодня дивитись на p-value і зупинятись, щойно p &lt; 0.05, частка хибних «перемог» стає значно вищою за 5%.</p>
+    </div>
+  </details>
+  <div class="card">
+    <div class="controls">
+      <label class="muted"><span data-i18n="a.eff">Справжній ефект B</span>
+        <select id="aEff"><option value="0">0 (A/A)</option><option value="0.01" data-i18n="a.o1">+1 п.п.</option><option value="0.02" data-i18n="a.o2">+2 п.п.</option></select></label>
+      <label class="muted"><input type="checkbox" id="aSrm"> <span data-i18n="a.srm">SRM-баг</span></label>
+      <button class="btn y" id="aMystery" data-i18n="mystery">🎲 Загадка</button>
+    </div>
+    <p class="muted" data-i18n="a.plan">Baseline 10%, ~500 гравців на групу на день. Щоб помітити +1 п.п., треба ≈ 14 750 на групу, тож <b>план: 30 днів</b>.</p>
+    <div class="stage"><svg id="aSvg" viewBox="0 0 800 260" role="img" aria-label="p-value по днях" data-aria-en="p-value by day"></svg></div>
+    <div class="controls">
+      <button class="btn" id="aPlay">▶ Старт</button>
+      <button class="btn alt" id="aStep" data-i18n="a.step">День +1</button>
+      <button class="btn alt" id="aReset" data-i18n="reset">↺ Скинути</button>
+    </div>
+    <div class="stats" id="aStats"></div>
+    <h3 style="margin-top:12px" data-i18n="a.dec">Твоє рішення</h3>
+    <div class="controls">
+      <button class="btn" data-dec="ship" data-i18n="a.ship">Впроваджую B</button>
+      <button class="btn alt" data-dec="noship" data-i18n="a.noship">Не впроваджую</button>
+      <button class="btn alt" data-dec="srm" data-i18n="a.stop">Зупиняю: SRM-баг</button>
+    </div>
+    <div class="fb" id="aFb"></div>
+  </div>
+  <div class="card hidden" id="aNext">
+    <h3 data-i18n="next">Що далі?</h3>
+    <p class="muted" id="aNextHint" data-i18n="a.nhint">Прийми рішення в тесті — і зʼявиться питання, що робити далі.</p>
+    <div id="aNextQ"></div>
+  </div>
+</section>
+
+<!-- 5. SAMPLE -->
+<section class="ride" id="r-sample" data-title="5. Мала вибірка" data-title-en="5. Small sample">
+  <h2 data-i18n="s.h2">Атракціон 5. Мала вибірка</h2>
+  <p class="lead" data-i18n="s.lead">Перш ніж запускати тест, порахуй, що взагалі можна помітити з тим трафіком, який є.</p>
+  <div class="card">
+    <h3 data-i18n="s.calc">Калькулятор (α = 0.05, power = 0.8, на одну групу)</h3>
+    <div class="controls">
+      <label class="muted"><span data-i18n="s.base">Baseline, %</span> <input type="number" id="sP" value="30" min="1" max="99" step="1" style="width:80px"></label>
+      <label class="muted"><span data-i18n="s.want">Хочу помітити +, п.п.</span> <input type="number" id="sD" value="3" min="0.1" max="50" step="0.1" style="width:80px"></label>
+    </div>
+    <div class="stats" id="sOut"></div>
+    <div class="controls">
+      <label class="muted"><span data-i18n="s.have">Гравців на групу є</span> <input type="number" id="sN" value="2000" min="10" step="10" style="width:100px"></label>
+    </div>
+    <div class="stats" id="sOut2"></div>
+    <svg id="sSvg" viewBox="0 0 800 90" role="img" aria-label="Скільки гравців є і скільки треба" data-aria-en="Players available vs needed" style="width:100%;height:auto"></svg>
+    <p class="muted" data-i18n="s.lehr">Правило Лера: n ≈ 16 × p(1−p) / δ². Це наближення: розбіжність з точною формулою до кількох відсотків.</p>
+  </div>
+  <details class="card"><summary data-i18n="s.bp">Best practices для малої вибірки</summary>
+    <div data-i18n="s.bpbody">
+    <p><b>До старту:</b> порахуй MDE з наявного трафіку й узгодь із замовником, чи такий ефект варто шукати. Зафіксуй головну метрику, тривалість і правило рішення. Бери чутливу метрику (D1, частка перших покупок) замість доходу. Розподіл 50/50, весь доступний трафік, дві групи.</p>
+    <p><b>Під час тесту:</b> не зупиняй, щойно p &lt; 0.05. Якщо треба дивитись по ходу — sequential test або байєсівський підхід з порогом, заданим наперед. Повні тижні. Перевір SRM.</p>
+    <p><b>Аналіз:</b> зменш шум (CUPED, якщо в гравців є історія до тесту; обмеження викидів «китів» — і напиши про це). Показуй довірчий інтервал. «Не значуще» ≠ «ефекту немає». Не нарізай малу вибірку на сегменти. Сегменти — гіпотези для наступного тесту.</p>
+    <p><b>Якщо A/B неможливий:</b> порівняй з бенчмарками попередніх запусків (D1/D7, частка перших покупок, ARPDAU) або holdout-група / difference-in-differences.</p>
+    </div>
+  </details>
+  <div class="card">
+    <h3 data-i18n="s.qs">Питання</h3>
+    <div id="sQuiz"></div>
+  </div>
+</section>
+
+<!-- 6. CASES -->
+<section class="ride" id="r-case" data-title="6. Кейс менеджера" data-title-en="6. Manager's case">
+  <h2 data-i18n="c.h2">Атракціон 6. Кейс від менеджера</h2>
+  <p class="lead" data-i18n="c.lead">Менеджер дає просідання метрики. У режимі співбесіди спершу відповідаєш уголос, поки йде таймер, потім перевіряєш себе за чеклистом і лише тоді бачиш варіанти. Правильний крок відкриває нові дані. Схема: уточнити, дані, сегменти, коли, воронка, гіпотеза, гроші, What / So What / Now What.</p>
+  <div class="controls">
+    <label class="muted"><span data-i18n="c.case">Кейс</span> <select id="cSel"></select></label>
+    <label class="muted"><input type="checkbox" id="cMode" checked> <span data-i18n="c.mode">Режим співбесіди (спершу вголос)</span></label>
+    <label class="muted"><span data-i18n="c.timer">Таймер</span> <select id="cTime"><option value="30" data-i18n="c.t30">30 с</option><option value="60" selected data-i18n="c.t60">60 с</option><option value="90" data-i18n="c.t90">90 с</option></select></label>
+    <button class="btn alt" id="cReset" data-i18n="c.reset">↺ Почати знову</button>
+  </div>
+  <div class="card stage"><svg id="cSvg" viewBox="0 0 800 120" role="img" aria-label="Прогрес кейсу" data-aria-en="Case progress"></svg></div>
+  <div class="grid2">
+    <div class="card"><h3 id="cTitle"></h3><p id="cQ"></p><div id="cSpeak"></div><div class="opts" id="cOpts"></div><div class="fb" id="cFb"></div></div>
+    <div class="card"><h3 data-i18n="c.known">Що вже відомо</h3><div class="log" id="cLog"></div></div>
+  </div>
+</section>
+
+<!-- 7. FORMULAS -->
+<section class="ride" id="r-form" data-title="7. Формули" data-title-en="7. Formulas">
+  <h2 data-i18n="q.h2">Атракціон 7. Каса формул</h2>
+  <p class="lead" data-i18n="q.lead">Retention, Conversion, ARPU, ARPPU, LTV, GGR, NGR, hold. Відповідай, поки не набереш серію.</p>
+  <div class="card"><div id="qForm"></div></div>
+</section>
+
+<!-- 8. SQL -->
+<section class="ride" id="r-sql" data-title="8. SQL-баги" data-title-en="8. SQL bugs">
+  <h2 data-i18n="sql.h2">Атракціон 8. Знайди баг у SQL</h2>
+  <p class="lead" data-i18n="sql.lead">PostgreSQL. Кожен запит на вигляд працює, але рахує не те. Знайди, що саме не так.</p>
+  <div class="card"><div id="qSql"></div></div>
+</section>
+
+</main>
+<footer><span data-i18n="foot"><span>Analyst Tycoon</span><span>тренажер до співбесіди продуктового аналітика</span><span>дані в симуляціях вигадані</span></span>
+  <div style="margin-top:6px;display:flex;gap:12px;justify-content:center"><a href="https://www.linkedin.com/in/anastasiia-bzhelenko/" target="_blank" rel="noopener">Anastasiia Bzhelenko</a><a href="https://github.com/Bzzxx/analyst-tycoon" target="_blank" rel="noopener">GitHub</a></div>
+  <div style="margin-top:8px" id="statsWrap" class="hidden"><button class="btn alt" id="statsBtn" data-i18n="stats.btn">📊 Статистика</button></div>
+  <div class="card hidden" id="statsCard" style="max-width:720px;margin:10px auto;text-align:left;color:var(--ink);font-size:15px"></div>
+</footer>
+
+<script>
+/* ======================================================
+   ENGLISH TEXT. Only text lives here: structure (correct answers, checklist indices,
+   SQL code) is taken from the Ukrainian data, so both versions always match.
+   Order of items and options must mirror the Ukrainian arrays.
+   ====================================================== */
+const EN_TEXT={
+static:{
+  'hdr.p':'A product analytics theme park: funnels, retention, GGR, A/B tests, manager cases, formulas and SQL. On every ride you make decisions, just like in an interview.',
+  'comp':'Competence: what to know',
+  'reset':'↺ Reset', 'speed':'Speed', 'scen':'Scenario', 'mystery':'🎲 Riddle', 'next':'What next?', 'weekStep':'Week +1',
+  'f.h2':'Ride 1. Conversion funnel from reg to FTD',
+  'f.lead':'Each cart is a player. At every station it either rides on (and changes colour) or falls off the track. Your task: find the cause of the drop from where the carts fall.',
+  'f.comp':'<p><b>Conversion</b> = FTD / registrations within N days. Always clarify the window (e.g. 7 days) and the denominator.</p><p><b>Break it into steps:</b> registration, KYC, deposit attempt, successful deposit (FTD). Overall conversion = product of step conversions.</p><ul><li>Same number of deposit attempts but fewer successful: payments or a specific PSP.</li><li>Fewer pass KYC: the KYC flow or provider changed.</li><li>All steps evenly a bit lower: different traffic mix.</li></ul>',
+  'f.lg0':'registered','f.lg1':'passed KYC','f.lg2':'tried to deposit','f.lg4':'dropped',
+  'f.step':'+10 players',
+  'f.o.normal':'Normal','f.o.psp':'PSP down','f.o.kyc':'KYC broken','f.o.traffic':'Worse traffic',
+  'f.norm':'Normal for comparison: KYC 70%; deposit attempt 55% of KYC; FTD 80% of attempts.',
+  'f.qh':'Riddle: what happened to the funnel?',
+  'f.qhint':'Wait until at least 60 players register and compare the steps with normal.',
+  'f.nhint':'The scenario is known — now the question is what to do about it. Run the funnel and get at least 60 registrations.',
+  'r.h2':'Ride 2. Retention cohorts',
+  'r.lead':'A row is a cohort (registration week), a column is the player\'s week of life. Press "Start" and the calendar moves forward as cells fill in. The key question: did rows drop (new cohorts) or a diagonal (one calendar date for everyone)?',
+  'r.comp':'<p><b>Retention Dn</b> = active on day N / cohort size. Classic — exactly on day N, rolling — on any of days 1–N. Say which one you use.</p><ul><li><b>Only new cohorts dropped</b> (bottom rows): acquisition or onboarding: new channel, worse traffic, changed first experience.</li><li><b>All cohorts dropped on one calendar date</b> (diagonal): a product event: release, incident, changed bonus rules.</li><li>Don\'t compare incomplete cohorts: D7 needs 7 full days.</li></ul>',
+  'r.o.new':'New cohorts dropped','r.o.event':'Event on one date',
+  'r.qh':'Riddle: what is going on with retention?',
+  'r.qhint':'Move the calendar to at least week 11, then answer.',
+  'r.nhint':'The scenario is known — now the question is what to do about it. Move the calendar to at least week 11.',
+  'g.h2':'Ride 3. GGR = players × bets per player × hold',
+  'g.lead':'GGR dropped. Break it into three factors and find which one fell. If only hold — it\'s volatility, not a product problem.',
+  'g.comp':'<p><b>GGR</b> = bets − wins. <b>Hold</b> = GGR / bets = 1 − RTP. A slot with 96% RTP has a theoretical hold of 4%.</p><p>Actual hold "wanders" over short periods: a jackpot or a high roller\'s big win can push it to 1% or below zero. It usually returns to the theoretical value within a few weeks.</p><p><b>NGR</b> = GGR − bonuses − taxes/levies (the formula differs between companies, always ask).</p>',
+  'g.o.players':'Fewer players','g.o.bets':'Smaller bets','g.o.hold':'Jackpot (hold)',
+  'g.qh':'Riddle: why did GGR drop?',
+  'g.qhint':'Get to at least week 7, then answer.',
+  'g.nhint':'The scenario is known — now the question is what to do about it. Get to at least week 7.',
+  'a.h2':'Ride 4. A/B test: peeking and SRM',
+  'a.lead':'Every day players join groups A and B. You see the p-value daily, but the decision should be made only on the planned day. Watch how often the p-value dips below 0.05 even with no effect at all.',
+  'a.comp':'<ol><li><b>Hypothesis and one primary metric</b> + guardrail metrics (NGR, withdrawals).</li><li><b>Randomise by player.</b> Sample size up front: baseline, MDE, α = 0.05, power = 0.8. Duration — full weeks.</li><li><b>SRM first:</b> a chi-square test compares the actual split with the 50/50 plan. If p &lt; 0.01, the split is broken and we don\'t trust the results.</li><li><b>Test and decision:</b> conversion: z-test for proportions; revenue: Welch t-test or bootstrap. Lift with a confidence interval.</li></ol><p><b>Peeking:</b> if you check the p-value daily and stop as soon as p &lt; 0.05, the share of false "wins" becomes much higher than 5%.</p>',
+  'a.eff':'True effect of B','a.o1':'+1 pp','a.o2':'+2 pp','a.srm':'SRM bug',
+  'a.plan':'Baseline 10%, ~500 players per group per day. To detect +1 pp you need ≈ 14,750 per group, so <b>plan: 30 days</b>.',
+  'a.step':'Day +1','a.dec':'Your decision','a.ship':'Ship B','a.noship':'Don\'t ship','a.stop':'Stop: SRM bug',
+  'a.nhint':'Make a decision in the test — and a "what next" question will appear.',
+  's.h2':'Ride 5. Small sample',
+  's.lead':'Before launching a test, work out what you can detect at all with the traffic you have.',
+  's.calc':'Calculator (α = 0.05, power = 0.8, per group)',
+  's.base':'Baseline, %','s.want':'Want to detect +, pp','s.have':'Players per group available',
+  's.lehr':'Lehr\'s rule: n ≈ 16 × p(1−p) / δ². It\'s an approximation: up to a few percent off the exact formula.',
+  's.bp':'Best practices for a small sample',
+  's.bpbody':'<p><b>Before the start:</b> compute the MDE from available traffic and agree with the stakeholder whether such an effect is worth looking for. Fix the primary metric, duration and decision rule. Use a sensitive metric (D1, share of first purchases) instead of revenue. 50/50 split, all available traffic, two groups.</p><p><b>During the test:</b> don\'t stop as soon as p &lt; 0.05. If you must look along the way — a sequential test or a Bayesian approach with a threshold set in advance. Full weeks. Check SRM.</p><p><b>Analysis:</b> reduce noise (CUPED if players have pre-test history; cap "whale" outliers — and say so). Show the confidence interval. "Not significant" ≠ "no effect". Don\'t slice a small sample into segments. Segments are hypotheses for the next test.</p><p><b>If A/B is impossible:</b> compare with benchmarks of previous launches (D1/D7, share of first purchases, ARPDAU) or use a holdout group / difference-in-differences.</p>',
+  's.qs':'Questions',
+  'c.h2':'Ride 6. A case from the manager',
+  'c.lead':'The manager brings a metric drop. In interview mode you first answer out loud while the timer runs, then check yourself against a checklist, and only then see the options. The right step unlocks new data. Flow: clarify, data, segments, when, funnel, hypothesis, money, What / So What / Now What.',
+  'c.case':'Case','c.mode':'Interview mode (out loud first)','c.timer':'Timer','c.t30':'30 s','c.t60':'60 s','c.t90':'90 s','c.reset':'↺ Start over','c.known':'What we know so far',
+  'q.h2':'Ride 7. Formula booth',
+  'q.lead':'Retention, Conversion, ARPU, ARPPU, LTV, GGR, NGR, hold. Keep answering to build a streak.',
+  'sql.h2':'Ride 8. Find the bug in SQL',
+  'sql.lead':'PostgreSQL. Every query looks like it works, but counts the wrong thing. Find what exactly is wrong.',
+  'foot':'<span>Analyst Tycoon</span><span>product analyst interview trainer</span><span>simulation data is made up</span>',
+  'stats.btn':'📊 Stats'
+},
+fu:{
+  funnel:{
+    normal:[{q:'Carts are falling, but every step is close to normal (70% / 55% / 80%). The manager asks: "What broke?" What do you answer?',
+      o:['Nothing: the deviation is within noise. I\'ll show the steps are normal and compare with previous weeks','I\'ll urgently check the PSP','I\'ll propose a first-deposit bonus','I\'ll stop ads in all channels'],
+      e:'"There is no drop" is also a conclusion. The key is not to look for a cause where there is none, and to show it with numbers.'}],
+    psp:[{q:'Deposit attempts are as usual, but only ~45% succeed instead of ~80%. What do you check first?',
+      o:['Deposit success rate by PSP and payment method, decline codes','Traffic quality by channel','KYC conversion','Retention of new players'],
+      e:'Players want to pay, but the payment fails. A breakdown by PSP and decline codes quickly shows who is failing.'},
+     {q:'It turns out one PSP declines most payments. What do you propose to the manager right now?',
+      o:['Switch traffic to a backup PSP or hide this method while the provider fixes it, and estimate the loss in $','Wait for the PSP to fix it','Run an A/B test of a new payment screen','Nothing: it\'s the provider\'s problem, not ours'],
+      e:'Every hour of the outage means lost FTDs. A quick workaround (backup PSP) + the loss in money = the argument for urgency.',
+      w:'Lost FTDs are lost money right now. What can be done immediately?'}],
+    kyc:[{q:'Only ~40% pass KYC instead of ~70%. What do you check first?',
+      o:['When it started and KYC errors: by provider, document type, platform','Payment providers','Bets per player','Acquisition channels'],
+      e:'The following steps are normal, so it\'s KYC itself that breaks. Start date and errors by provider/document narrow the search.'},
+     {q:'The cause is a new "selfie with document" step. What do you propose?',
+      o:['Check with compliance whether the step is mandatory; if not — A/B test or roll back. Metrics: KYC pass rate and FTD','Remove KYC entirely right away','Nothing: KYC is a regulatory requirement, it can\'t be changed','Give a bonus to those who pass KYC'],
+      e:'KYC is compliance territory, so changes are agreed with them. But the process itself can often be simplified without breaking the requirements.'}],
+    traffic:[{q:'All steps are a bit below normal. How do you test the traffic hypothesis?',
+      o:['Break the funnel down by channel / campaign and compare channel shares with previous weeks','Check the PSP logs','Check the KYC provider','Redesign onboarding'],
+      e:'An even drop across all steps is a typical sign of a traffic mix change. Look at both conversion and each channel\'s share.'},
+     {q:'A new affiliate brings 30% of registrations with half the conversion. What next?',
+      o:['Calculate the channel\'s payback: CAC vs NGR per player — and hand the conclusion to marketing','Switch the affiliate off right away','Fix onboarding','Nothing: there are more registrations'],
+      e:'Low conversion ≠ loss. Channel decisions are made on payback, not conversion.'}]
+  },
+  ret:{
+    normal:[{q:'Rows and diagonals are the same up to noise. The manager asks whether retention is fine. What do you answer?',
+      o:['There is no drop: deviations are within normal weekly fluctuations','Retention is falling, we need a push campaign','Onboarding needs a redesign','We need to wait another six months'],
+      e:'Before looking for a cause, make sure the drop is real.'}],
+    new:[{q:'Only new cohorts dropped. What do you check first?',
+      o:['Channels and geos of new cohorts and onboarding / welcome offer changes since the first weak cohort','Platform incidents on one date','Slot hold','Retention of the oldest cohorts'],
+      e:'New cohorts = who arrives and what they see at the start. An incident would also hit old cohorts.'},
+     {q:'Channels are the same. How do you show the cause is onboarding?',
+      o:['Compare the first-session funnel (tutorial, first game, first deposit) before and after the change','Calculate the average retention of all cohorts','Look at DAU','Survey VIP players'],
+      e:'The first-session funnel shows at which step new players started dropping off.'}],
+    event:[{q:'A diagonal dropped — one calendar date for all cohorts. What do you check first?',
+      o:['What happened on that date: releases, incidents, bonus rule changes, tracking failures','Acquisition channels of new cohorts','Onboarding','Cohort LTV'],
+      e:'A diagonal = a calendar event that hit everyone regardless of cohort age.'},
+     {q:'On that date there was a 6-hour login outage. What do you tell the manager?',
+      o:['A one-off dip due to the incident: we\'ll verify the following weeks are back to normal and add an alert on login errors','Retention is falling systematically','Onboarding needs a redesign','That date must be removed from all reports forever'],
+      e:'A one-off event means a one-off dip. What matters is confirming recovery and preventing a repeat.'}]
+  },
+  ggr:{
+    normal:[{q:'GGR fluctuates, but all three factors are close to 100. What do you tell the manager?',
+      o:['There is no drop: fluctuations are within normal, hold "wanders" the most','Urgently look for the cause','Raise hold by lowering RTP','Launch a bonus to increase bets'],
+      e:'Weekly GGR always fluctuates. The factor breakdown shows none of them fell out of the normal range.'}],
+    players:[{q:'Only the "players" factor dropped. What next?',
+      o:['Segments: new vs returning players, channel, geo, platform','Top wins of the week','Slot RTP','Bets per player'],
+      e:'Break the "players" factor into segments to find who exactly is missing.'},
+     {q:'There are 30% fewer actives, all of them new players: marketing cut the budget. What do you tell the manager?',
+      o:['The product is stable; GGR fell due to fewer new players. Calculate whether the cut channel paid back (CAC vs NGR)','Lower hold to retain players','Urgently fix the product','It\'s volatility, do nothing'],
+      e:'The cause is outside the product. The question is whether to restore the budget, and channel payback answers it.'}],
+    bets:[{q:'Same number of players, but bets per player are ~70. How do you break it down further?',
+      o:['Bets per player = sessions per player × bets per session; VIP and the rest separately','GGR = deposits − withdrawals','Look only at hold','Split players by registration date'],
+      e:'This shows what changed — how often people play or how much they bet — and for whom.'},
+     {q:'VIPs make half of all bets and after a new bet limit they bet 60% less. What next?',
+      o:['That explains the whole drop (0.5 × 60% = 30%). Together with compliance and the VIP team, assess whether the limit can be changed','Remove all limits','Ignore VIPs — there are few of them','Give a bonus to all players'],
+      e:'Segment contribution = share × change: 0.5 × 60% = 30% — exactly how much bets per player fell.'}],
+    hold:[{q:'The jackpot explains the drop. How do you report GGR so this doesn\'t scare everyone every week?',
+      o:['Show GGR with and without jackpots, and hold next to the theoretical value','Remove jackpots from the game','Don\'t show GGR to the manager','Report only the number of players'],
+      e:'This shows both the real money and the product\'s "health" without volatility.'},
+     {q:'Hold dropped in week 7 and recovered in week 8. What do you do with the product?',
+      o:['Change nothing, monitor hold over the next weeks','Lower RTP','Switch off the jackpot slot','Launch a bonus campaign'],
+      e:'Reacting to one-off volatility with product changes is a bad decision.'}]
+  },
+  ab:{
+    srm:[{q:'SRM is confirmed. What do you check first?',
+      o:['Randomisation and logging: are players in A and B recorded the same way (redirects, bots, client crashes in B)','Restart the test with the same code','Take the result but apply a correction','Increase the sample'],
+      e:'SRM is a symptom of a bug in assignment or logging. Until the cause is found, a restart will give the same SRM.'}],
+    null:[{q:'There was no effect, but the p-value was < 0.05 on several days. How do you protect against false "wins"?',
+      o:['Fix the duration and look only at the end — or use a sequential test with a correction','Stop the test as soon as p < 0.05','Check the p-value twice a day','Raise α to 0.1'],
+      e:'Every "peek" is another chance of a false positive.'}],
+    effect:[{q:'B really is better. How do you present the result to the manager?',
+      o:['Lift with a 95% confidence interval, guardrail metrics (NGR, withdrawals) and the expected effect in $','Only the p-value','"B won" with no numbers','The number of days with p < 0.05'],
+      e:'The manager needs the effect size, its uncertainty and the money — not just "significant".'}]
+  }
+},
+sample:[
+  {q:'D1 retention is 30%, you have 2,000 players per group. What is the smallest effect the test can actually detect (α 0.05, power 0.8)?',o:['≈ 4 pp (from 30% to 34%)','≈ 1 pp','≈ 0.5 pp','≈ 15 pp'],e:'√(16 × 0.3 × 0.7 / 2000) ≈ 0.041, i.e. ≈ 4 pp. The test won\'t see smaller improvements.',w:'Compute δ = √(16 × p(1−p) / n).'},
+  {q:'A new social casino game with few test players. Which primary metric will be the most sensitive?',o:['D1 retention or share of first purchases','Revenue per player','180-day LTV','Operator NGR'],e:'Binary metrics with a high baseline have less noise. Revenue per player is noisy because of "whales", and 180-day LTV simply doesn\'t exist yet.'},
+  {q:'The test is over: p = 0.21. How do you phrase the conclusion correctly?',o:['The test did not detect an effect; we can\'t rule out an effect smaller than the MDE — look at the confidence interval','There is no effect, B doesn\'t work','B is worse than A','Keep the test running until p < 0.05'],e:'"Not significant" ≠ "no effect". And running until p < 0.05 is peeking.'},
+  {q:'A/B is impossible: too few players, and the game must be assessed in 2 weeks. What do you do?',o:['Compare D1/D7, share of first purchases and ARPDAU with benchmarks of previous launches','Run an A/B on 200 players and look at the p-value','Judge only by first-day revenue','Slice players into segments and look for where it worked'],e:'For a game launch, comparing with previous launches on the same days of player life often gives more than a weak A/B.'},
+  {q:'Which of these is a best practice specifically BEFORE the test starts?',o:['Fix the metric, duration and decision rule','Check the p-value daily','Add as many groups as possible','Choose segments after the results'],e:'The design is fixed in advance, otherwise the result is easy to "fit".'}
+],
+form:[
+  {q:'Retention D7 (classic) is…',o:['the share of the cohort active exactly on day 7 after registration','the share of the cohort active at least once on days 1–7','active in 7 days / all registered ever','DAU / MAU'],e:'Classic — exactly day N. Rolling — any of days 1–N. Say which one you use.'},
+  {q:'FTD conversion is…',o:['FTD / registrations within a chosen window (e.g. 7 days)','deposits / site visitors','FTD / all deposits','returning players / FTD'],e:'Clarify the window and the denominator.'},
+  {q:'ARPU is…',o:['revenue / active users','revenue / payers','revenue / all-time registrations','LTV / CAC'],e:'ARPPU is revenue / payers.'},
+  {q:'How are ARPU and ARPPU related?',o:['ARPU = share of payers × ARPPU','ARPU = ARPPU − share of payers','ARPU = ARPPU / LTV','ARPPU = ARPU × churn'],e:'So ARPU can fall because of payer conversion or because of a smaller ticket.'},
+  {q:'LTV (simplified) is…',o:['ARPU per period / churn per period','ARPU × churn','first-month revenue','CAC × retention'],e:'More precisely — cumulative revenue per cohort player up to day N. In iGaming, compute it on NGR.'},
+  {q:'GGR is…',o:['bets − wins','deposits − withdrawals','bets − bonuses','NGR + taxes'],e:'GGR = bets − wins.'},
+  {q:'NGR is…',o:['GGR − bonuses − taxes/levies (definition varies by company)','GGR + bonuses','deposits − bonuses','bets × hold'],e:'Always ask how NGR is calculated at that company.'},
+  {q:'Hold is…',o:['GGR / bets = 1 − RTP','wins / bets','RTP / bets','bonuses / GGR'],e:'RTP 96%, so the theoretical hold is 4%.'},
+  {q:'Weekly GGR fell by 40%, players and bets are the same. Most likely…',o:['low actual hold: a jackpot or a big win — volatility','onboarding broke','a PSP went down','worse traffic'],e:'GGR = players × bets per player × hold. If only hold fell — check the top wins.'},
+  {q:'For a bonus A/B test the main financial metric is…',o:['NGR','GGR','number of bets','deposits'],e:'A bonus is a cost, so we evaluate NGR, not GGR.'},
+  {q:'Conversion didn\'t change in any geo, but the total dropped. Most likely…',o:['the traffic mix changed: the share of a low-converting geo grew (mix shift, Simpson\'s paradox)','a data error','the product got worse in all geos','seasonality'],e:'The total metric is an average weighted by segment shares. Look not only at segment conversion but also at each segment\'s share of traffic.'},
+  {q:'SRM is…',o:['a mismatch between the actual and planned group split (chi-square check)','the minimum detectable effect','retention measurement error','a correction for multiple comparisons'],e:'Sample Ratio Mismatch. If there is SRM, we don\'t trust the test results.'}
+],
+sql:[
+  {q:'Today is 2026-03-10. The query returns 0.25. Which fix gives an honest 7-day FTD conversion?',o:['Add reg_date &lt; CURRENT_DATE - 7: the 7-day window of C and D hasn\'t closed yet','Replace reg_date + 7 with reg_date + INTERVAL \'7 days\': date + 7 doesn\'t add days','Wrap ftd_date in COALESCE(ftd_date, CURRENT_DATE): FILTER ignores NULLs','Replace &lt;= with &lt;: the condition includes day 8 and lowers conversion'],e:'After the fix only A and B remain, so 0.50. In PostgreSQL <code>date + 7</code> is exactly +7 days. COALESCE would give today\'s date to everyone who hasn\'t deposited: C and D (window still open) would become "FTD", B would not (2026-03-10 is after 2026-03-09), giving 0.75.',w:'Count how many days have passed since C and D registered.'},
+  {q:'What does the query return?',o:['4','3','2','5'],e:'JOIN multiplies rows: A gives 3 rows, B gives 1, C drops out (INNER JOIN). There are really 2 players — <code>COUNT(DISTINCT p.player_id)</code>. A LEFT JOIN would give 5.',w:'Count rows after the JOIN, not players.'},
+  {q:'What does the query return (classic D7)?',o:['1.00','0.50','0.75','0.25'],e:'The correct D7 is 2 of 4 = 0.50, but WHERE on a right-table column drops B and D, turning the LEFT JOIN into an INNER one: 2 / 2 = 1.00. Move the condition into <code>ON</code>.',w:'Check which cohort rows remain after WHERE.'},
+  {q:'We wanted each player\'s first deposit. What does the query return?',o:['1 row: B, $10','2 rows: A $50 and B $10','1 row: A, $50','2 rows: A $20 and B $30'],e:'Without <code>PARTITION BY player_id</code> numbering runs over the whole table, so rn = 1 only for the earliest deposit — B at 08:00.',w:'Without PARTITION BY there is one numbering for the whole table.'},
+  {q:'Today is 2026-03-10 and today\'s data is still coming in. Classic D7 = activity exactly on reg_date + 7. What is the latest registration date you can include?',o:['2026-03-02','2026-03-03','2026-03-09','2026-03-01'],e:'For 2026-03-02 day 7 is 2026-03-09 — yesterday, a complete day. For 2026-03-03 day 7 is today, which isn\'t over yet. So <code>reg_date &lt;= CURRENT_DATE - 8</code>.',w:'Work out day 7 for each date and compare it with today.'},
+  {q:'What will the wow column show for week 2026-02-09?',o:['NULL','−1.0','0','17.0'],e:'WHERE runs before window functions: week 2026-02-02 is filtered out, so 2026-02-09 has no previous row. To get −1.0, filter in an outer query.',w:'Remember the order: FROM, WHERE, window functions.'}
+],
+check:['Clarify the definition / context','Check the data or explain how to check it','Name a specific number','Name the next step and why'],
+cases:[
+  {title:'Conversion from reg to FTD dropped',intro:'Manager: "Weekly conversion from registration to first deposit fell from 22% to 17%. Look into it."',
+   steps:[
+    {q:'Where do you start?',o:[
+      {r:'Conversion = FTD within 7 days / registrations. Comparison: this week vs last week. The drop is in the overall number across all geos.',t:'Clarify the definition (window, denominator), the comparison period and whether the drop is everywhere'},
+      {t:'Say right away: most likely the PSP went down',f:'That\'s a hypothesis with no data. The manager wants to see your reasoning, not guessing.'},
+      {t:'Break conversion into segments right away',f:'Segments will come, but first you need to know what exactly is measured: window, denominator, what we compare with.'}]},
+    {q:'The definition is clear. Next?',o:[
+      {t:'Check the data: tracking, ETL, test accounts, incomplete 7-day windows',r:'Fresh days with an incomplete window were excluded — the drop remains: from 22% to 18%. Event tracking is fine, test accounts excluded.'},
+      {t:'Break it into segments',f:'A good step, but first make sure the drop is real and not a data artefact. Part of the "drop" here is exactly the incomplete windows.'},
+      {t:'Check whether there were releases',f:'Logical, but if the data is wrong you\'ll be looking for the cause of something that doesn\'t exist. Data first.'}]},
+    {q:'The drop is real. What next?',o:[
+      {t:'Segments: platform/version, geo, channel, new/returning',r:'~10,000 registrations a week, ~4,500 of them Android. iOS and web are stable (~22%). Android: from 21% to 12%. Geos and channels show no anomalies.'},
+      {t:'Look at competitors and seasonality',f:'External causes come after internal ones. Segments are cheaper and narrow the search faster.'},
+      {t:'Break the funnel into steps for all players',f:'Possible, but without segments the Android signal gets diluted in the overall number.'}]},
+    {q:'The problem is on Android. What do you check next?',o:[
+      {t:'When it started: sudden or gradual, and what coincided in time',r:'Sudden, from Tuesday. Android release 3.14 shipped on Monday evening.'},
+      {t:'Ask to roll back the latest Android release',f:'Too early: you don\'t yet know the release is the cause or at which step it broke.'},
+      {t:'Compare Android traffic by channel',f:'Possible, but a sharp drop on one platform is more often tied to a product event. First — when it started.'}]},
+    {q:'It coincides with the release. How do you localise the problem?',o:[
+      {t:'Break down the Android funnel: KYC, deposit attempt, successful deposit, by app version',r:'KYC unchanged. Deposit attempts unchanged. Successful deposits −45%, only on version 3.14.'},
+      {t:'Ask dev to roll back 3.14',f:'The team decides on a rollback; you first need to show where exactly it broke.'},
+      {t:'Break Android down by geo',f:'Geos were already checked — no anomalies. You need a funnel step.'}]},
+    {q:'What is the most likely hypothesis?',o:[
+      {t:'Release 3.14 broke the payment form on Android',r:'Hypothesis: payment step failure in Android 3.14. Check: payment form errors and the share of submitted forms by app version.'},
+      {t:'Worse traffic on Android',f:'Then all steps would drop, not just successful deposits, and it wouldn\'t coincide with the release.'},
+      {t:'A PSP failure unrelated to the release',f:'Then iOS and web would suffer too, and they are stable. The problem is only in version 3.14.'}]},
+    {q:'Manager: "How much are we losing on this?" Average NGR per player in the first 30 days after FTD is $60.',o:[
+      {t:'≈ $24,000 a week: 4,500 Android registrations × −9 pp ≈ 400 lost FTDs × $60. That\'s ≈ $3,500 a day',r:'Loss ≈ $24k a week, ≈ $3.5k for every day of waiting. An argument for a quick fix or rollback, not "let\'s see next week".'},
+      {t:'≈ $270,000: 4,500 Android registrations × $60',f:'You\'re counting everyone who registered on Android. Only the FTDs that disappeared are lost: 4,500 × 9 pp ≈ 400.'},
+      {t:'Impossible to estimate without an A/B test',f:'The order of magnitude can and should be estimated right away: lost FTDs × FTD value. That defines the urgency.'}]},
+    {q:'Manager: "Why not roll back 3.14 right now, without waiting for the logs?"',o:[
+      {t:'If the rollback is cheap and safe — yes, in parallel with log analysis: every day costs ≈ $3.5k and the problem is clearly localised in 3.14. Before rolling back, check that 3.14 has no critical fixes (security, regulatory requirements)',r:'Decision: roll back today, logs in parallel, fix in the next version.'},
+      {t:'No, first we must prove the cause 100%',f:'When the loss is ≈ $3.5k a day and the problem is clearly in one version, waiting for full proof costs more than rolling back.'},
+      {t:'Yes, roll back all recent releases on all platforms',f:'iOS and web are stable — you\'d touch what works.'}]},
+    {q:'How do you sum up for the manager?',o:[
+      {t:'What: conversion from 22% to 18%, the whole difference is Android 3.14, successful deposits −45%. So What: ≈ 400 FTDs and ≈ $24k NGR a week; hypothesis — payment step failure in the release. Now What: payment logs from dev today, fix or rollback, monitor conversion by version.',r:'Case closed ✔'},
+      {t:'What: conversion dropped because of Android. So What: that\'s bad. Now What: we need to look into it.',f:'No numbers, money, hypothesis or concrete next steps.'},
+      {t:'Walk through every analysis step in order in detail',f:'The manager needs a conclusion with numbers, not a chronology.'}]}
+   ]},
+  {title:'Conversion dropped with no releases',intro:'Manager: "Weekly conversion from reg to FTD fell from 21.6% to 18.2%. There were no product releases. What\'s going on?"',
+   steps:[
+    {q:'Where do you start?',o:[
+      {t:'Clarify the definition, the period and whether the number of registrations changed',r:'FTD within 7 days / registrations. Same registrations, ~10,000 a week. Full windows.'},
+      {t:'Say it\'s probably a release',f:'The setup already says there were no releases. Don\'t guess — clarify.'},
+      {t:'Propose a first-deposit bonus',f:'A decision before the diagnosis.'}]},
+    {q:'Next?',o:[
+      {t:'Check the data: tracking, test accounts, duplicates, incomplete windows',r:'The data is fine. The drop is real.'},
+      {t:'Break the funnel into steps right away',f:'First make sure the data is correct.'},
+      {t:'Compare with last year',f:'Seasonality — later. Data first.'}]},
+    {q:'The data is fine. What next?',o:[
+      {t:'Segments: geo, channel, platform — and each segment\'s share of traffic',r:'Geo A (Tier-1): conversion from 25% to 25%, share of registrations from 80% to 60%. Geo B (new market): conversion from 8% to 8%, share from 20% to 40%. Platforms and other channels unchanged.'},
+      {t:'Only conversion by geo, without traffic share',f:'Conversion by geo is stable, and you won\'t see the cause. Each geo\'s share of traffic matters too.'},
+      {t:'Break down the funnel for all players together',f:'In the overall funnel all steps are a bit lower, but why is not visible. You need segments.'}]},
+    {q:'Conversion didn\'t change in any geo, but the total fell. What is it?',o:[
+      {t:'A traffic mix change (mix shift): the share of the low-converting geo grew from 20% to 40%',r:'Check: 0.8 × 25% + 0.2 × 8% = 21.6%; 0.6 × 25% + 0.4 × 8% = 18.2%. The traffic structure change explains the entire drop.'},
+      {t:'A data error: this can\'t happen',f:'It can: it\'s Simpson\'s paradox. The total metric is an average weighted by segment shares.'},
+      {t:'The product got worse in both geos',f:'Conversion in each geo didn\'t change — the product has nothing to do with it.'}]},
+    {q:'Manager: "So, do we need to fix conversion?"',o:[
+      {t:'No, the product works as before. We need to understand why traffic from geo B grew (campaign, affiliate) and whether it pays back: CAC vs NGR per player',r:'The question is not "how to raise conversion" but "is the new traffic from geo B profitable". That\'s a decision for marketing.'},
+      {t:'Yes, let\'s A/B test a new onboarding',f:'Onboarding isn\'t broken: conversion is the same in each geo.'},
+      {t:'Switch off geo B',f:'Premature: low conversion doesn\'t mean a loss. Calculate payback first.'}]},
+    {q:'How do you sum up for the manager?',o:[
+      {t:'What: conversion from 21.6% to 18.2%, unchanged in each geo; geo B\'s share grew from 20% to 40%. So What: the product isn\'t the cause, it\'s a traffic mix change. Now What: marketing checks the campaign in geo B, we calculate its payback and show conversion by geo separately so this doesn\'t repeat.',r:'Case closed ✔'},
+      {t:'Conversion fell because of geo B, which has bad conversion',f:'Imprecise: conversion in B didn\'t change. B\'s share of traffic did.'},
+      {t:'Conversion fell, but it\'s noise',f:'3.4 pp on 10,000 registrations isn\'t noise. And the cause has already been found.'}]}
+   ]},
+  {title:'D7 retention dropped',intro:'Manager: "D7 retention of new players fell from 18% to 14%. Look into it."',
+   steps:[
+    {q:'Where do you start?',o:[
+      {t:'Clarify: classic or rolling D7, which cohorts we compare and whether they have full 7 days',r:'Classic D7, weekly registration cohorts. The last two cohorts — 14%, the six before — ~18%. We compare only cohorts with a full window.'},
+      {t:'Check the latest release right away',f:'Could be, but first you need to know what exactly we measure and compare.'},
+      {t:'Propose a push campaign to bring players back',f:'A decision before the diagnosis.'}]},
+    {q:'The definition is clear. Next?',o:[
+      {t:'Check the data: did the activity definition change, session tracking, test accounts',r:'The activity definition and tracking didn\'t change, test accounts excluded. The drop is real.'},
+      {t:'Break it into segments right away',f:'First make sure the drop isn\'t due to a tracking or activity definition change.'},
+      {t:'Compare with DAU',f:'DAU mixes new and returning players and doesn\'t answer the cohort question.'}]},
+    {q:'The data is fine. How do you look at the cohorts?',o:[
+      {t:'Check whether only new cohorts dropped, or all cohorts on one calendar date',r:'Older cohorts on the same calendar days are stable. Only the last two cohorts dropped — across all weeks of life. So the problem is in the first experience or in who arrives.'},
+      {t:'Calculate the average retention of all cohorts',f:'Averaging hides the pattern: you need to see rows and diagonals separately.'},
+      {t:'Look only at D1',f:'D1 is useful, but first determine which cohorts dropped.'}]},
+    {q:'Only new cohorts dropped. Next?',o:[
+      {t:'Break new cohorts down by channel and geo, check channel shares',r:'Channels and geos unchanged, their shares are the same. The drop is even across all channels — it\'s not traffic.'},
+      {t:'Say the traffic got worse',f:'That\'s a hypothesis. Check channels and their shares before claiming it.'},
+      {t:'Calculate LTV of new cohorts',f:'LTV won\'t show why they don\'t come back.'}]},
+    {q:'Traffic is the same. What will you look for?',o:[
+      {t:'What changed in new players\' first experience on the date the weak cohorts started',r:'Two weeks ago the welcome offer changed: the first-deposit welcome bonus was cut from 100% to 50%.'},
+      {t:'Whether there were platform incidents',f:'An incident would also hit older cohorts on the same date, and they are stable.'},
+      {t:'Survey players',f:'Useful later, but first a cheaper check: what changed in the flow for new players.'}]},
+    {q:'How do you check that the offer change is the cause?',o:[
+      {t:'Compare D7 of depositors and non-depositors before and after the change',r:'Depositors: D7 from 30% to 18%. Non-depositors: D7 ~12% before and after. The share of depositors didn\'t change. So the cut hit depositors: a smaller bonus balance, so shorter first sessions and a lower D7.'},
+      {t:'Calculate ARPU of new cohorts',f:'ARPU won\'t show who exactly was lost.'},
+      {t:'Compare iOS and Android',f:'Platforms aren\'t the point here: the change applied to all new players.'}]},
+    {q:'Manager: "Do we bring the old offer back for everyone?"',o:[
+      {t:'Propose an A/B: 50% of new players get the old offer. Primary metric — D7, guardrails — NGR per player and bonus cost. The old offer cost money, so the retention gain must be weighed against the cost',r:'Test launched. We bring the old offer back only if the retention gain pays for the bonus.'},
+      {t:'Yes, bring it back for everyone right away',f:'The new offer may have been introduced to save on bonuses. Without comparing with costs the decision is incomplete.'},
+      {t:'No, D7 doesn\'t matter, deposits do',f:'Retention is future deposits. A balance is needed, and the test will show it.'}]},
+    {q:'How do you sum up for the manager?',o:[
+      {t:'What: new players\' D7 from 18% to 14%, only in the last two cohorts, evenly across all channels; depositors\' D7 from 30% to 18%. So What: coincides with the welcome bonus cut (from 100% to 50%): a smaller bonus balance, so shorter first sessions and a lower D7; the share of depositors didn\'t change. Now What: A/B of the old offer on 50% of new players, D7 + NGR per player and bonus cost, decision in 2 weeks.',r:'Case closed ✔'},
+      {t:'Retention fell because of the new offer, we must cancel it',f:'No numbers, and the decision ignores bonus costs.'},
+      {t:'Retention fell, we\'ll monitor it',f:'The cause is found — action is needed, not just monitoring.'}]}
+   ]},
+  {title:'New social casino game: scale it?',intro:'Manager: "A new slot game has been in soft launch for 2 weeks on 5% of players. The product owner wants to roll it out to everyone. Your view?"',
+   steps:[
+    {q:'Where do you start?',o:[
+      {t:'Clarify the success criteria: which metrics matter and what we compare with',r:'Primary: D1, D7, share of players with a purchase, ARPDAU. Compared with the median of the last 6 launches on the same days of player life.'},
+      {t:'Look at the game\'s total revenue',f:'Revenue over 2 weeks on 5% of players without normalisation says almost nothing.'},
+      {t:'Say "yes" if player reviews are good',f:'You need success criteria in metrics; reviews are a supplement.'}]},
+    {q:'Criteria are set. Next?',o:[
+      {t:'Check the sample size and window completeness: how many players have already had day 7',r:'1,800 players in the game, 1,100 with a full D7. Those who joined in the last 6 days aren\'t counted in D7.'},
+      {t:'Calculate D7 on all 1,800',f:'Some players haven\'t had day 7 yet — D7 will be artificially low.'},
+      {t:'Run an A/B against the old game',f:'The question now isn\'t "which game is better" but whether the new game hits the benchmarks.'}]},
+    {q:'The data is clear. How will you evaluate?',o:[
+      {t:'Compare with benchmarks of previous launches on the same days of life',r:'D1: 34% vs median 32%. D7: 9% vs 13%. Share of players with a purchase: 3.2% vs 4.0%. ARPDAU: $0.38 vs $0.45.'},
+      {t:'Compare with the company\'s most successful game',f:'Comparing with a record understates the result. The median of launches is fairer.'},
+      {t:'Compare with long-time players of other games',f:'Long-time players have already been filtered. Compare on the same days of life.'}]},
+    {q:'D1 is above the benchmark, D7 below. What does it mean?',o:[
+      {t:'The game hooks well at the start, but players drop it between day 1 and day 7. I\'ll look for where exactly in the game they leave',r:'Among players who left between D1 and D7, 52% stopped at level 7. In previous games — ~20%.'},
+      {t:'A 4 pp difference on 1,100 players is noise, ignore it',f:'With 1,100 players the 95% confidence interval for D7 is ≈ ±1.7 pp, i.e. 9% ± 1.7. The 13% median is far outside it — this isn\'t noise.'},
+      {t:'The game is bad, shut it down',f:'D1 is above the benchmark — the game has potential. First find where it loses players.'}]},
+    {q:'What is the hypothesis?',o:[
+      {t:'At level 7 there is a difficulty spike or the content runs out, and players quit',r:'Hypothesis: difficulty spike at level 7. Check: time on the level, number of attempts, share of players buying boosters before level 7.'},
+      {t:'Players don\'t like the game\'s theme',f:'Then D1 would also drop, and it\'s above the benchmark.'},
+      {t:'The problem is payments',f:'Purchases are lower too (3.2% vs 4.0%), but the main loss is players who don\'t get past level 7.'}]},
+    {q:'Manager: "So, do we roll it out to everyone?"',o:[
+      {t:'Not yet: fix level 7 and run 2 more weeks of soft launch with the same criteria. Roll out if D7 is not below the median. Rolling out a weak version now would disappoint part of the audience',r:'Decision: fix level 7, repeat soft launch, criteria fixed in advance.'},
+      {t:'Yes, D1 is above the benchmark',f:'D7 and monetisation are below the benchmark. D1 alone doesn\'t guarantee success.'},
+      {t:'No, shut the game down',f:'The problem is local and fixable, and the game has a strong start.'}]},
+    {q:'How do you sum up for the manager?',o:[
+      {t:'What: D1 34% (above the 32% median), but D7 9% vs 13%, 52% of those who left between D1 and D7 stopped at level 7. So What: a strong start, the problem is in one place in the game. Now What: fix level 7, 2 more weeks of soft launch, roll out if D7 is not below the median.',r:'Case closed ✔'},
+      {t:'The game is fine, we can roll it out',f:'No numbers and the weak D7 is ignored.'},
+      {t:'We need more data',f:'There is enough data to find the problem and propose a next step.'}]}
+   ]},
+  {title:'Casino GGR dropped by 24%',intro:'Manager: "Last week\'s GGR is 24% below usual. What happened?"',
+   steps:[
+    {q:'Where do you start?',o:[
+      {t:'Clarify: GGR or NGR, currency, what we compare with, the whole vertical or specific games',r:'GGR specifically, USD, compared with the average of the 4 previous weeks (~$1.0M), the whole casino. This week ~$0.76M.'},
+      {t:'Say players are leaving for competitors',f:'Without data that\'s guessing.'},
+      {t:'Break GGR down by game right away',f:'Possible later, but first — what exactly and what we compare with.'}]},
+    {q:'Next?',o:[
+      {t:'Check the data: week completeness, currency conversion, test accounts',r:'The week is complete, rates applied correctly, test accounts excluded. The drop is real.'},
+      {t:'Break it down by game right away',f:'Possible, but first make sure the data is correct.'},
+      {t:'Look at retention',f:'Retention doesn\'t explain a week\'s GGR directly.'}]},
+    {q:'The data is fine. How do you break GGR down?',o:[
+      {t:'GGR = active players × bets per player × hold',r:'Players: −1%. Bets per player: +2%. Hold: from 4.1% to 3.1%.'},
+      {t:'GGR = deposits − withdrawals',f:'That\'s not GGR. GGR = bets − wins.'},
+      {t:'Break it down by game and see where it fell most',f:'That shows "where" but not "why". The factor breakdown immediately shows what changed.'}]},
+    {q:'Only hold fell. What do you check?',o:[
+      {t:'The week\'s top wins and the contribution of a few high rollers / jackpots',r:'One player won a local (in-house) must-drop jackpot of $250k.'},
+      {t:'Check whether slot RTP was changed',f:'Possibly, but it\'s cheaper to look at big wins first: that\'s the most common cause of a one-off hold drop.'},
+      {t:'Compare ad prices',f:'Marketing would affect players, not hold.'}]},
+    {q:'Manager: "How much of the drop does the jackpot explain?"',o:[
+      {t:'Almost all of it: GGR is ~$240k lower, the jackpot is $250k. Without it GGR ≈ $1.0M, hold ≈ 4.1%, as usual',r:'One jackpot explains almost the whole drop. The rest is within noise.'},
+      {t:'About 24%, because GGR fell by 24%',f:'Compare dollars here: −$240k GGR vs a $250k jackpot.'},
+      {t:'Impossible to say without a model',f:'Simple arithmetic is enough: remove the jackpot and recompute GGR and hold.'}]},
+    {q:'How do you sum up for the manager?',o:[
+      {t:'What: GGR −24% (≈ −$240k), players and bets stable, hold from 4.1% to 3.1% due to a $250k jackpot. So What: it\'s volatility, not a product problem; without the jackpot hold ≈ 4.1%, as usual. Now What: monitor hold over the next weeks, report GGR with and without jackpots.',r:'Case closed ✔'},
+      {t:'GGR fell because players got lucky, nothing to do',f:'The idea is right, but no numbers and nothing on what to monitor next.'},
+      {t:'We must change slot RTP',f:'Reacting to one-off volatility is a bad decision.'}]}
+   ]}
+]
+};
+
+EN_TEXT.names={
+  funnel:{normal:'Normal',psp:'PSP down',kyc:'KYC broken',traffic:'Worse traffic'},
+  ret:{normal:'Nothing happened: noise',new:'New cohorts dropped',event:'An event on one calendar date'},
+  ggr:{players:'Fewer players',bets:'Players bet less',hold:'Low hold: volatility / jackpot'}
+};
+EN_TEXT.expl={
+  funnel:{
+    normal:'All steps are normal (≈70% / 55% / 80%). There is no drop: the difference is within noise. Also an important conclusion — don\'t look for a cause where there is none.',
+    psp:'Deposit attempts are as many as normal (~55% of KYC), but only ~45% succeed instead of ~80%. Players want to pay but can\'t: payments or a specific PSP. Next step: break FTD down by PSP and payment method, check the payment service logs.',
+    kyc:'The KYC step fell sharply (~40% instead of ~70%), the following steps are normal. It\'s a KYC flow change or a KYC provider failure. Next step: look at KYC errors and when it started.',
+    traffic:'All steps are slightly below normal, none collapsed. Looks like a different traffic mix (new channel, lower quality). Next step: break down by acquisition channel and compare with previous weeks.'},
+  ret:{
+    normal:'Rows and diagonals are the same up to noise. Conclusion: there is no drop.',
+    new:'The bottom rows (W6–W8) are lower in all weeks of life, while older cohorts on the same dates are normal. The problem is in who arrives or how the first experience goes: acquisition, a new channel, onboarding.',
+    event:'A diagonal dropped: calendar week 8 is lower for <i>all</i> cohorts regardless of age. It\'s a product event on a specific date: release, incident, bonus rule change. Next step: what changed on that date.'},
+  ggr:{
+    players:'Only the "players" factor fell (~70), bets per player and hold are normal. Next — segments: channel, geo, platform; new or returning players.',
+    bets:'Same number of players, hold is normal, but bets per player are ~70. That\'s behaviour: fewer sessions or smaller bets. Next — break into sessions per player × bet per session, check VIPs and limits.',
+    hold:'Players and bets are normal, only hold fell (W6 ≈ 2.2%, W7 ≈ 1.2%) and came back in W8. That\'s volatility: a jackpot or a big win. Check the week\'s top wins and the contribution of a few high rollers. The product has nothing to do with it.'}
+};
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+
+/* ---------- language (UA / EN) ---------- */
+const LANG=(()=>{ try{ return JSON.parse(localStorage.getItem('at_lang'))==='en'?'en':'uk'; }catch(e){ return 'uk'; } })();
+const EN=LANG==='en', LOC=EN?'en-US':'uk-UA';
+const tr=(ua,en)=>EN?en:ua;
+// Overlay EN text onto UA data. Structure (correct flags, indices, SQL code) always comes from UA.
+function i18nData(ua,en){ if(!EN||en==null) return ua;
+  if(Array.isArray(ua)) return ua.map((x,i)=>i18nData(x,en[i]));
+  if(ua&&typeof ua==='object'){ const o={}; for(const k in ua) o[k]=i18nData(ua[k],en[k]); return o; }
+  return (typeof ua==='string'&&typeof en==='string')?en:ua; }
+const TX={ yes:tr('Так.','Correct.'), yes2:tr('Так!','Yes!'), no:tr('Ні.','No.'), notQuite:tr('Не зовсім.','Not quite.'), retry:tr('Спробуй ще раз.','Try again.'),
+  next:tr('Далі','Next'), done:tr('Готово ✔','Done ✔'), start:tr('▶ Старт','▶ Start'), pause:tr('⏸ Пауза','⏸ Pause'),
+  again:tr('🎲 Ще загадка','🎲 Another riddle'), correctIs:tr('Правильно:','The answer is:'), pp:tr('п.п.','pp') };
+if(EN){ document.documentElement.lang='en'; document.title='Analyst Tycoon — product analyst interview trainer';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=EN_TEXT.static[el.dataset.i18n]; if(v!=null) el.innerHTML=v; });
+  document.querySelectorAll('[data-aria-en]').forEach(el=>el.setAttribute('aria-label',el.dataset.ariaEn));
+  document.querySelectorAll('[data-title-en]').forEach(el=>{ el.dataset.title=el.dataset.titleEn; });
+  ['#fPlay','#rPlay','#gPlay','#aPlay'].forEach(s=>{ $(s).textContent=TX.start; }); }
+$('#langBtn').textContent=EN?'UA':'EN';
+$('#langBtn').onclick=()=>{ try{ localStorage.setItem('at_lang',JSON.stringify(EN?'uk':'en')); sessionStorage.setItem('at_langswitch','1'); }catch(e){} location.reload(); };
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+const octa=(cx,cy,r)=>Array.from({length:8},(_,k)=>{const a=Math.PI/8+k*Math.PI/4;return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);}).join(' ');
+const SUIT_D='0,-22 3.5,-18 0,-14 -3.5,-18';
+const SUIT_H='0,-14.8 -3.6,-18.4 -3.6,-20 -2.4,-21.2 -1.2,-21.2 0,-20 1.2,-21.2 2.4,-21.2 3.6,-20 3.6,-18.4';
+const SUIT_S='0,-22 3.6,-18.4 3.6,-17 2.4,-15.8 1.2,-15.8 0.5,-16.6 1.5,-14.2 -1.5,-14.2 -0.5,-16.6 -1.2,-15.8 -2.4,-15.8 -3.6,-17 -3.6,-18.4';
+const SUITS=[['var(--bad)',[SUIT_D]],['var(--bad)',[SUIT_H]],['var(--ink)',[SUIT_S]],['var(--ink)',[octa(0,-20,2),octa(-2.2,-17.4,2),octa(2.2,-17.4,2),'0,-18 1.6,-14.2 -1.6,-14.2']]];
+function cardPassenger(g,k){ k??=Math.floor(Math.random()*4); const [f,ps]=SUITS[k]; const c=S('g',{transform:'rotate(-8)'},g);
+  S('rect',{x:-7,y:-24,width:14,height:19,rx:2,fill:'var(--card)',stroke:'var(--ink)','stroke-width':1},c);
+  ps.forEach(p=>S('polygon',{points:p,fill:f},c)); }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function pct(x,d=1){ return isFinite(x)? (x*100).toFixed(d)+'%' : '—'; }
+function fmt(n){ return Math.round(n).toLocaleString(LOC); }
+function erf(x){ const s=x<0?-1:1; x=Math.abs(x); const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+function Phi(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+function binom(n,p){ let k=0; for(let i=0;i<n;i++) if(Math.random()<p) k++; return k; }
+function stat(label,val,sub){ return `<div class="stat"><small>${label}</small><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`; }
+function showFb(el,kind,html){ el.className='fb show '+kind; el.innerHTML=html; }
+
+/* ---------- follow-up quiz «що далі?» for a known scenario ---------- */
+// qs: [{q, o:[correct, ...wrong], e: explanation, w?: hint}] — first option is correct
+function followup(root, key, qs){
+  let i=0, tried=false;
+  function show(){
+    if(i>=qs.length){ root.innerHTML='<p class="muted">'+tr('✔ Питання до цього сценарію пройдено. Обери інший сценарій або 🎲 загадку.','✔ Questions for this scenario done. Pick another scenario or a 🎲 riddle.')+'</p>'; return; }
+    const q=qs[i]; tried=false;
+    root.innerHTML=`<p class="muted">${tr('Питання','Question')} ${i+1} ${tr('з','of')} ${qs.length}</p><p><b>${q.q}</b></p><div class="opts"></div><div class="fb"></div>`;
+    const o=root.querySelector('.opts'), fb=root.querySelector('.fb');
+    shuffle(q.o.map((t,j)=>({t,j}))).forEach(({t,j})=>{ const b=document.createElement('button'); b.className='opt'; b.innerHTML=t;
+      b.onclick=()=>{ if(j===0){ b.classList.add('right'); o.querySelectorAll('button').forEach(x=>x.disabled=true); if(!tried) award('fu-'+key+'-'+i,1); answered(key.split('-')[0],'fu-'+key+'-'+i);
+          showFb(fb,'ok','<b>'+TX.yes+'</b> '+q.e+'<br><br><button class="btn y nx">'+(i+1<qs.length?TX.next:TX.done)+'</button>'); fb.querySelector('.nx').onclick=()=>{ i++; show(); }; }
+        else { tried=true; b.classList.add('wrong'); b.disabled=true; showFb(fb,'no','<b>'+TX.no+'</b> '+(q.w||TX.retry)); } };
+      o.appendChild(b); }); }
+  show();
+}
+// Controller for a ride's «Що далі?» card. wait(): show hint until enough data; open(): render questions.
+function nextCard(prefix, ride){
+  const card=$('#'+prefix+'Next'), hint=$('#'+prefix+'NextHint'), body=$('#'+prefix+'NextQ'); let st='off', sc=null;
+  return {
+    wait(s){ sc=s; st='wait'; card.classList.remove('hidden'); hint.style.display='block'; body.innerHTML=''; },
+    hide(){ st='off'; card.classList.add('hidden'); },
+    tick(enough){ if(st==='wait'&&enough) this.open(sc); },
+    open(s){ sc=s; st='open'; card.classList.remove('hidden'); hint.style.display='none'; followup(body, ride+'-'+s, FUL[ride][s]); }
+  };
+}
+const FU={
+  funnel:{
+    normal:[{q:'Вагончики падають, але всі кроки близькі до норми (70% / 55% / 80%). Менеджер питає: «Що зламалось?» Що відповіси?',
+      o:['Нічого: відхилення в межах шуму. Покажу, що кроки в нормі, і порівняю з попередніми тижнями','Терміново перевірю PSP','Запропоную бонус на перший депозит','Зупиню рекламу в усіх каналах'],
+      e:'«Просідання немає» — теж висновок. Головне — не шукати причину там, де її немає, і показати це цифрами.'}],
+    psp:[{q:'Спроб депозиту як завжди, а успішних ~45% замість ~80%. Що перевіриш першим?',
+      o:['Успішність депозитів за PSP і методом оплати, коди відмов','Якість трафіку за каналами','Конверсію в KYC','Retention нових гравців'],
+      e:'Гравці хочуть платити, але платіж не проходить. Розбивка за PSP і кодами відмов швидко покаже, хто саме ламається.'},
+     {q:'Виявилось: один PSP відхиляє більшість платежів. Що запропонуєш менеджеру прямо зараз?',
+      o:['Перемкнути трафік на резервний PSP або сховати цей метод, поки провайдер лагодить, і оцінити втрати в $','Чекати, поки PSP сам полагодить','Запустити A/B нового платіжного екрана','Нічого: це проблема провайдера, а не наша'],
+      e:'Кожна година збою — втрачені FTD. Швидкий обхід (резервний PSP) + оцінка втрат у грошах = аргумент для терміновості.',
+      w:'Втрачені FTD — це втрачені гроші вже зараз. Що можна зробити негайно?'}],
+    kyc:[{q:'KYC проходять ~40% замість ~70%. Що перевіриш першим?',
+      o:['Коли почалось і помилки KYC: за провайдером, типом документа, платформою','Платіжних провайдерів','Ставки на гравця','Канали залучення'],
+      e:'Наступні кроки в нормі — отже, ламається саме KYC. Дата початку і помилки за провайдером/документом звужують пошук.'},
+     {q:'Причина — новий крок «селфі з документом». Що запропонуєш?',
+      o:['Узгодити з compliance, чи крок обовʼязковий; якщо ні — A/B або відкат. Метрики: частка, що пройшла KYC, і FTD','Одразу прибрати KYC повністю','Нічого: KYC — регуляторна вимога, змінити неможливо','Дати бонус тим, хто пройде KYC'],
+      e:'KYC — зона compliance, тому зміни узгоджуються з ними. Але самий флоу часто можна спростити без порушення вимог.'}],
+    traffic:[{q:'Усі кроки трохи нижчі за норму. Як перевіриш гіпотезу про трафік?',
+      o:['Розібʼю воронку за каналом / кампанією і порівняю частки каналів з минулими тижнями','Перевірю логи PSP','Перевірю KYC-провайдера','Переробимо онбординг'],
+      e:'Рівномірне падіння всіх кроків — типова ознака зміни складу трафіку. Дивимось і конверсію, і частку кожного каналу.'},
+     {q:'Новий афіліат дає 30% реєстрацій з конверсією вдвічі нижчою. Що далі?',
+      o:['Порахувати окупність каналу: CAC проти NGR на гравця — і передати висновок маркетингу','Одразу відключити афіліата','Лагодити онбординг','Нічого: реєстрацій же більше'],
+      e:'Низька конверсія ≠ збиток. Рішення про канал приймають за окупністю, а не за конверсією.'}]
+  },
+  ret:{
+    normal:[{q:'Рядки й діагоналі однакові з точністю до шуму. Менеджер питає, чи все гаразд з retention. Що відповіси?',
+      o:['Просідання немає: відхилення в межах звичайних тижневих коливань','Retention падає, потрібна push-кампанія','Треба переробити онбординг','Треба чекати ще пів року'],
+      e:'Перш ніж шукати причину, переконайся, що просідання справжнє.'}],
+    new:[{q:'Просіли тільки нові когорти. Що перевіриш першим?',
+      o:['Канали й гео нових когорт і зміни в онбордингу / welcome-оффері з дати першої слабкої когорти','Інциденти платформи в одну дату','Hold слотів','Retention найстаріших когорт'],
+      e:'Нові когорти = хто приходить і що бачить на старті. Інцидент зачепив би й старі когорти.'},
+     {q:'Канали ті самі. Як покажеш, що причина в онбордингу?',
+      o:['Порівняю воронку першої сесії (туторіал, перша гра, перший депозит) до і після зміни','Порахую середній retention усіх когорт','Подивлюсь на DAU','Опитаю VIP-гравців'],
+      e:'Воронка першої сесії показує, на якому кроці нові гравці почали відпадати.'}],
+    event:[{q:'Просіла діагональ — одна календарна дата для всіх когорт. Що перевіриш першим?',
+      o:['Що сталося в цю дату: релізи, інциденти, зміни бонусних правил, збої трекінгу','Канали залучення нових когорт','Онбординг','LTV когорт'],
+      e:'Діагональ = подія в календарі, яка зачепила всіх незалежно від віку когорти.'},
+     {q:'У цю дату був 6-годинний збій входу в акаунт. Що скажеш менеджеру?',
+      o:['Разовий провал через інцидент: перевіримо, що наступні тижні повернулись до норми, і додамо алерт на помилки входу','Retention системно падає','Треба переробити онбординг','Треба назавжди прибрати цю дату з усіх звітів'],
+      e:'Разова подія — разовий провал. Важливо підтвердити відновлення і не допустити повтору.'}]
+  },
+  ggr:{
+    normal:[{q:'GGR коливається, але всі три множники близькі до 100. Що скажеш менеджеру?',
+      o:['Падіння немає: коливання в межах норми, найбільше «гуляє» hold','Терміново шукати причину','Підняти hold, знизивши RTP','Запустити бонус, щоб підняти ставки'],
+      e:'Тижневий GGR завжди коливається. Розклад на множники показує, що жоден не випав з норми.'}],
+    players:[{q:'Впав лише множник «гравці». Що далі?',
+      o:['Сегменти: нові чи старі гравці, канал, гео, платформа','Топ-виграші тижня','RTP слотів','Ставки на гравця'],
+      e:'Множник «гравці» розкладаємо на сегменти, щоб знайти, кого саме стало менше.'},
+     {q:'Активних менше на 30%, і це лише нові гравці: маркетинг урізав бюджет. Що скажеш менеджеру?',
+      o:['Продукт стабільний; GGR упав через менший приплив нових. Порахувати, чи окупався урізаний канал (CAC проти NGR)','Знизити hold, щоб утримати гравців','Терміново лагодити продукт','Це волатильність, нічого не робимо'],
+      e:'Причина поза продуктом. Питання — чи варто повертати бюджет, і відповідь дає окупність каналу.'}],
+    bets:[{q:'Гравців стільки ж, а ставки на гравця ~70. Як розкладеш далі?',
+      o:['Ставки на гравця = сесії на гравця × ставки за сесію; окремо VIP і решта','GGR = депозити − виведення','Подивлюсь лише на hold','Розібʼю гравців за датою реєстрації'],
+      e:'Так видно, що змінилось: частота гри чи розмір ставок, і в кого саме.'},
+     {q:'VIP дають половину ставок і після нового ліміту ставлять на 60% менше. Що далі?',
+      o:['Це пояснює все падіння (0.5 × 60% = 30%). Разом з compliance і VIP-командою оцінити, чи ліміт можна змінити','Зняти всі ліміти','Ігнорувати VIP — їх мало','Дати бонус усім гравцям'],
+      e:'Внесок сегмента = частка × зміна: 0.5 × 60% = 30% — саме стільки впали ставки на гравця.'}],
+    hold:[{q:'Падіння пояснює джекпот. Як звітувати GGR, щоб це не лякало щотижня?',
+      o:['Показувати GGR з джекпотами і без них, а hold — поруч із теоретичним','Прибрати джекпоти з гри','Не показувати GGR менеджеру','Звітувати лише кількість гравців'],
+      e:'Так видно і реальні гроші, і «здоровʼя» продукту без волатильності.'},
+     {q:'Hold упав на тижні 7 і повернувся на тижні 8. Що робиш з продуктом?',
+      o:['Нічого не змінюю, моніторю hold наступні тижні','Знижую RTP','Вимикаю слот з джекпотом','Запускаю бонусну кампанію'],
+      e:'Реагувати на одиничну волатильність продуктовими змінами — погане рішення.'}]
+  },
+  ab:{
+    srm:[{q:'SRM підтверджено. Що перевіряєш першим?',
+      o:['Рандомізацію і логування: чи однаково фіксуються гравці в A і B (редиректи, боти, падіння клієнта в B)','Перезапускаю тест з тим самим кодом','Беру результат, але з поправкою','Збільшую вибірку'],
+      e:'SRM — симптом бага в розподілі або логуванні. Поки причину не знайдено, перезапуск дасть той самий SRM.'}],
+    null:[{q:'Ефекту не було, але p-value кілька днів був < 0.05. Як уберегтися від хибних «перемог»?',
+      o:['Зафіксувати тривалість і дивитись у кінці — або sequential-тест з поправкою','Зупиняти тест, щойно p < 0.05','Перевіряти p-value двічі на день','Підняти α до 0.1'],
+      e:'Кожне «підглядання» — ще один шанс на хибнопозитивний результат.'}],
+    effect:[{q:'B справді кращий. Як подаси результат менеджеру?',
+      o:['Lift з 95% довірчим інтервалом, guardrail-метрики (NGR, виведення) і очікуваний ефект у $','Тільки p-value','«B переміг» без цифр','Кількість днів, коли p < 0.05'],
+      e:'Менеджеру потрібні розмір ефекту, його невизначеність і гроші, а не лише «значуще».'}]
+  }
+};
+const FUL=i18nData(FU, EN_TEXT.fu);
+
+/* ---------- score ---------- */
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+                set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+/* ---------- usage analytics (anonymous, no registration) ----------
+   Each browser gets a random ID (no name, email or IP is stored here). Events go to a local log
+   (shown in «📊 Статистика») and — only if configured below — to an external counter.
+   To count DIFFERENT people after publishing, fill in ONE of:
+     goatcounter: 'https://<your-code>.goatcounter.com/count'   free, no cookies; events appear as paths /ev/<name>
+     endpoint:    'https://<your-server>/collect'                any server that accepts JSON via POST (sendBeacon)
+   Empty = nothing leaves the browser. */
+const ANALYTICS={ goatcounter:'', endpoint:'' };
+const Track=(function(){
+  const now=Date.now();
+  let uid=store.get('at_uid',null); const isNew=!uid;
+  if(isNew){ uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+now.toString(36)); store.set('at_uid',uid); store.set('at_first',now); }
+  // Session = one sitting; a new one starts after 30 min without activity.
+  const GAP=30*60*1000;
+  let sess=store.get('at_sess',null); const newSess=!sess||now-sess.last>GAP;
+  let prevViewer=null; // previous session ended without a single answer → «лише дивились»
+  if(newSess){ if(sess) archive(sess); sess={id:Math.random().toString(36).slice(2,10), start:now, last:now, qs:{}, rides:{}, views:{}}; }
+  sess.views=sess.views||{}; sess.last=now; store.set('at_sess',sess);
+  function archive(s){ const a={id:s.id,start:s.start,last:s.last,answers:Object.keys(s.qs).length,rides:Object.keys(s.rides).length,views:Object.keys(s.views||{}).length};
+    const list=store.get('at_sessions',[]); list.push(a); store.set('at_sessions',list.slice(-200)); if(!a.answers) prevViewer=a; }
+  const ctx={uid, sid:sess.id, lang:LANG};
+  function remote(ev){
+    try{
+      if(ANALYTICS.endpoint && navigator.sendBeacon) navigator.sendBeacon(ANALYTICS.endpoint, JSON.stringify(ev));
+      if(ANALYTICS.goatcounter){ const q=new URLSearchParams({p:'/ev/'+ev.name, t:ev.name, e:'true', rnd:Math.random().toString(36).slice(2)});
+        fetch(ANALYTICS.goatcounter+'?'+q, {mode:'no-cors', keepalive:true}).catch(()=>{}); }
+    }catch(e){}
+  }
+  function track(name, props, localOnly){
+    if(store.get('at_optout',false)) return;
+    const ev=Object.assign({name, t:Date.now()}, ctx, props||{});
+    const log=store.get('at_events',[]); log.push(ev); store.set('at_events',log.slice(-300));
+    if(!localOnly) remote(ev);
+  }
+  // Called whenever a question is resolved. ride ∈ RIDES, qid unique within the game.
+  function answered(ride, qid){
+    qid=ride+':'+qid; // riddle ids repeat across rides (funnel & ret both have 'normal')
+    sess.last=Date.now(); const firstQ=!sess.qs[qid], firstAny=!Object.keys(sess.qs).length, firstRide=!sess.rides[ride];
+    sess.qs[qid]=1; sess.rides[ride]=1; store.set('at_sess',sess);
+    if(!firstQ) return;
+    track('answer',{ride, q:qid}, true);
+    if(!store.get('at_played',null)){ store.set('at_played',Date.now()); track('first_answer_ever',{ride}); }
+    if(firstAny) track('first_answer',{ride});
+    if(firstRide) track('ride_started',{ride, rides:Object.keys(sess.rides).length});
+    if(firstRide && Object.keys(sess.rides).length===RIDES.length) track('session_complete',{answers:Object.keys(sess.qs).length});
+  }
+  // Opening a ride tab without answering = viewing
+  function viewed(ride){ if(sess.views[ride]) return; sess.views[ride]=1; store.set('at_sess',sess); track('ride_view',{ride}, true); }
+  function summary(){ return {answers:Object.keys(sess.qs).length, rides:Object.keys(sess.rides).length, views:Object.keys(sess.views).length}; }
+  let langSwitch=false; try{ langSwitch=sessionStorage.getItem('at_langswitch')==='1'; sessionStorage.removeItem('at_langswitch'); }catch(e){}
+  if(langSwitch) track('lang_switch',{to:LANG}); else track('visit',{new_user:isNew});
+  if(prevViewer) track('viewer_session',{prev_sid:prevViewer.id, views:prevViewer.views});
+  if(newSess) track('session_start');
+  return {track, answered, viewed, summary, ctx, isNew, sess:()=>sess};
+})();
+const RIDES=['funnel','ret','ggr','ab','sample','case','form','sql'];
+function answered(ride,qid){ Track.answered(ride,qid); }
+// All sessions of this browser: archived + current
+function allSessions(){ const cur=Track.summary(); return store.get('at_sessions',[]).concat([Object.assign({id:Track.ctx.sid,current:true},cur)]); }
+function sessionStats(){
+  const ss=allSessions(), cur=Track.summary(), n=RIDES.length;
+  const full=ss.filter(s=>s.rides>=n).length, part=ss.filter(s=>s.answers>0&&s.rides<n).length, view=ss.filter(s=>!s.answers).length;
+  const played=store.get('at_played',null);
+  return '<h3 style="margin-top:12px">'+tr('Сесії','Sessions')+'</h3><p class="muted">'+
+    tr('Сесія — один підхід; нова починається після 30 хв без активності. Повне проходження — є відповіді в усіх '+n+' атракціонах. Лише перегляд — сесія без жодної відповіді.',
+       'A session is one sitting; a new one starts after 30 min of inactivity. Full run — answers in all '+n+' rides. View only — a session without a single answer.')+'</p>'+
+    '<div class="stats">'+stat(tr('Сесій','Sessions'),ss.length)+stat(tr('Повне проходження','Full run'),full)+stat(tr('Часткове','Partial'),part)+stat(tr('Лише перегляд','View only'),view,tr('зайшли, але не грали','visited but did not play'))+
+    stat(tr('Поточна сесія','Current session'),cur.answers?cur.answers+tr(' відп.',' answers'):tr('перегляд','viewing'),tr('атракціонів: відкрито '+cur.views+', з відповідями '+cur.rides+' з '+n,'rides: opened '+cur.views+', answered '+cur.rides+' of '+n))+'</div>'+
+    '<h3 style="margin-top:12px">'+tr('Користувач (цей браузер)','User (this browser)')+'</h3><div class="stats">'+
+    stat(tr('Статус','Status'),played?tr('грає','playing'):tr('лише дивиться','only viewing'),played?tr('перша відповідь ','first answer ')+new Date(played).toLocaleDateString(LOC):tr('ще жодної відповіді','no answers yet'))+'</div>'+
+    '<p class="muted">'+tr('У зовнішньому лічильнику: користувачі = унікальні відвідувачі; грали = подія first_answer_ever; лише дивились = різниця. Сесії = session_start; з них часткові = first_answer, повні = session_complete, лише перегляд = viewer_session.',
+       'In the external counter: users = unique visitors; played = event first_answer_ever; only viewed = the difference. Sessions = session_start; partial = first_answer, full = session_complete, view only = viewer_session.')+'</p>';
+}
+function renderStats(){
+  const ev=store.get('at_events',[]); const first=store.get('at_first',null); const opt=store.get('at_optout',false);
+  const visits=ev.filter(e=>e.name==='visit').length;
+  const remoteOn=!!(ANALYTICS.goatcounter||ANALYTICS.endpoint);
+  $('#statsCard').innerHTML='<h3>'+tr('📊 Статистика тренажера','📊 Trainer stats')+'</h3>'+
+    '<p class="muted">'+tr('Без реєстрації: кожен браузер отримує випадковий анонімний ID. Тут — дані лише цього браузера. ','No registration: each browser gets a random anonymous ID. This shows data from this browser only. ')+
+    (remoteOn?tr('Події також надсилаються в лічильник, там видно всіх.','Events are also sent to the counter, where everyone is visible.'):tr('Зовнішній лічильник вимкнено: щоб рахувати різних людей, його вмикають при публікації.','The external counter is off: to count different people, turn it on when publishing.'))+'</p>'+
+    '<div class="stats">'+stat(tr('Анонімний ID','Anonymous ID'),esc(String(Track.ctx.uid).slice(0,8))+'…',tr('цей браузер = 1 користувач','this browser = 1 user'))+
+    stat(tr('Перший візит','First visit'),first?new Date(first).toLocaleDateString(LOC):'—')+stat(tr('Візитів','Visits'),visits)+'</div>'+
+    sessionStats()+
+    '<label class="muted" style="display:block;margin-top:8px"><input type="checkbox" id="optOut"'+(opt?' checked':'')+'> '+tr('Не враховувати мене','Don\'t count me')+'</label>';
+  $('#optOut').onchange=e=>{ store.set('at_optout',e.target.checked); };
+}
+$('#statsBtn').onclick=()=>{ const c=$('#statsCard'); c.classList.toggle('hidden'); if(!c.classList.contains('hidden')) renderStats(); };
+function statsGate(){ const h=location.hash;
+  try{ if(h==='#stats') localStorage.setItem('at_admin','1'); if(h==='#nostats') localStorage.removeItem('at_admin'); }catch(e){}
+  if(h==='#stats'||h==='#nostats'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+  if(h==='#nostats') $('#statsCard').classList.add('hidden');
+  let on=false; try{ on=localStorage.getItem('at_admin')==='1'; }catch(e){}
+  $('#statsWrap').classList.toggle('hidden',!on); }
+statsGate(); addEventListener('hashchange',statsGate);
+
+let awards = store.get('at_awards',{});
+function score(){ return Object.values(awards).reduce((a,b)=>a+b,0); }
+function award(key,pts){ if(awards[key]) return; awards[key]=pts; store.set('at_awards',awards); renderScore(); }
+function renderScore(){ $('#scorebar').textContent='⭐ '+score(); }
+renderScore();
+
+/* ---------- nav ---------- */
+const rides=[...document.querySelectorAll('section.ride')];
+const nav=$('#nav');
+rides.forEach((r,i)=>{ const b=document.createElement('button'); b.textContent=r.dataset.title; b.onclick=()=>openRide(i); nav.appendChild(b); });
+function openRide(i){ rides.forEach((r,j)=>r.classList.toggle('on',i===j)); [...nav.children].forEach((b,j)=>b.classList.toggle('on',i===j)); store.set('at_ride',i); Track.viewed(RIDES[i]); }
+openRide(Math.max(0,Math.min(rides.length-1,+store.get('at_ride',0)||0)));
+
+/* ---------- low-poly bits ---------- */
+function lowpolyTree(g,x,y,s){ S('rect',{x:x-2*s,y:y-4*s,width:4*s,height:8*s,fill:'var(--track)'},g);
+  S('polygon',{points:`${x},${y-30*s} ${x+14*s},${y-6*s} ${x-14*s},${y-6*s}`,fill:'var(--g3)'},g);
+  S('polygon',{points:`${x},${y-30*s} ${x+14*s},${y-6*s} ${x},${y-10*s}`,fill:'var(--g3)'},g); }
+function lowpolyBackdrop(svg,w,h){
+  S('polygon',{points:`0,${h} 0,${h-70} 120,${h-130} 230,${h-80} 360,${h-150} 480,${h-90} 600,${h-140} 720,${h-85} ${w},${h-120} ${w},${h}`,fill:'#cfdfdd'},svg);
+  S('polygon',{points:`0,${h} 0,${h-40} 160,${h-70} 300,${h-45} 460,${h-75} 640,${h-40} ${w},${h-65} ${w},${h}`,fill:'var(--g2)'},svg);
+  S('polygon',{points:`0,${h} 0,${h-18} 200,${h-30} 420,${h-14} 640,${h-28} ${w},${h-16} ${w},${h}`,fill:'var(--g1)'},svg);
+}
+
+/* ======================================================
+   1. FUNNEL
+   ====================================================== */
+(function(){
+  const svg=$('#fSvg'); const W=800,H=300;
+  const SC={ normal:[0.70,0.55,0.80], psp:[0.70,0.55,0.45], kyc:[0.40,0.55,0.80], traffic:[0.60,0.47,0.68] };
+  const NAMES=EN?EN_TEXT.names.funnel:{normal:'Норма',psp:'Впав PSP',kyc:'Зламався KYC',traffic:'Гірший трафік'};
+  const COL=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'];
+  const ST=[100,300,500,700]; const LABEL=tr(['Реєстрація','KYC','Спроба депозиту','FTD'],['Registration','KYC','Deposit attempt','FTD']);
+  const trackY=x=> x<=100?200 : x>=700?200 : 200-55*Math.abs(Math.sin(Math.PI*(x-100)/200));
+  let carts=[], counts=[0,0,0,0], playing=false, spawnT=0, scen='normal', mystery=null, raf=null;
+  const nx=nextCard('f','funnel');
+  lowpolyBackdrop(svg,W,H);
+  [40,250,430,620,770].forEach((x,i)=>lowpolyTree(svg,x,H-20,0.9+(i%2)*0.3));
+  // track
+  let d='M20 200'; for(let x=20;x<=790;x+=5) d+=` L${x} ${trackY(x)}`;
+  S('path',{d,fill:'none',stroke:'var(--track)','stroke-width':6,'stroke-linejoin':'round'},svg);
+  S('path',{d,fill:'none',stroke:'var(--track2)','stroke-width':2,'stroke-dasharray':'6 6',transform:'translate(0,6)'},svg);
+  for(let x=60;x<=760;x+=40){ S('line',{x1:x,y1:trackY(x)+4,x2:x,y2:H-14,stroke:'var(--track2)','stroke-width':2},svg); }
+  // stations
+  const cntText=[];
+  ST.forEach((x,i)=>{ const g=S('g',{},svg);
+    S('polygon',{points:`${x-34},${200} ${x-26},${158} ${x},${146} ${x+26},${158} ${x+34},${200}`,fill:i===3?'var(--s3)':'var(--paper)',stroke:'var(--ink)','stroke-width':1.5},g);
+    S('polygon',{points:`${x},${146} ${x+26},${158} ${x+34},${200} ${x},${200}`,fill:'#0000000f'},g);
+    const t=S('text',{x,y:92,'text-anchor':'middle','font-size':19,'font-weight':700,fill:'var(--ink)'},g); t.textContent=LABEL[i];
+    const c=S('text',{x,y:116,'text-anchor':'middle','font-size':19,'font-weight':800,fill:'var(--accent)'},g); c.textContent='0'; cntText.push(c);
+  });
+  const layer=S('g',{},svg);
+  function spawn(){ const g=S('g',{},layer);
+    cardPassenger(g);
+    const body=S('polygon',{points:'-11,-8 11,-8 14,4 -14,4',fill:COL[0],stroke:'var(--ink)','stroke-width':1.2},g);
+    S('circle',{cx:-7,cy:6,r:3.2,fill:'var(--ink)'},g); S('circle',{cx:7,cy:6,r:3.2,fill:'var(--ink)'},g);
+    carts.push({x:20,stage:0,g,body,fall:false,vy:0,y:0,rot:0,op:1,next:1,done:false});
+  }
+  function probs(){ return SC[mystery||scen]; }
+  function step(dt){
+    const sp=+$('#fSpeed').value*1.1;
+    spawnT+=dt; if(playing && spawnT>34/sp){ spawnT=0; spawn(); }
+    for(const c of carts){
+      if(c.fall){ c.vy+=0.35*dt; c.y+=c.vy*dt; c.rot+=6*dt; c.op-=0.02*dt; c.x+=0.6*dt;
+        c.g.setAttribute('transform',`translate(${c.x},${c.y}) rotate(${c.rot})`); c.g.setAttribute('opacity',Math.max(0,c.op)); continue; }
+      c.x+=sp*dt;
+      if(c.stage===0 && c.x>=ST[0] && c.next===1 && !c.reg){ c.reg=true; counts[0]++; }
+      if(c.next<=3 && c.x>=ST[c.next]){
+        if(Math.random()<probs()[c.next-1]){ c.stage=c.next; counts[c.stage]++; c.body.setAttribute('fill',COL[c.stage]); c.next++; }
+        else { c.fall=true; c.y=trackY(c.x)-10; c.rot=15; c.body.setAttribute('fill','var(--bad)'); c.body.setAttribute('stroke-dasharray','3 2'); continue; }
+      }
+      if(c.x>790){ c.done=true; }
+      const y=trackY(c.x)-10; const ang=Math.atan2(trackY(c.x+2)-trackY(c.x-2),4)*180/Math.PI;
+      c.g.setAttribute('transform',`translate(${c.x},${y}) rotate(${ang})`);
+    }
+    carts=carts.filter(c=>{ const gone=c.done||(c.fall&&c.op<=0); if(gone) c.g.remove(); return !gone; });
+    if(counts.join()!==shown) render();
+  }
+  function render(){
+    shown=counts.join(); counts.forEach((n,i)=>cntText[i].textContent=n);
+    const [r,k,a,f]=counts;
+    $('#fStats').innerHTML=stat(tr('Реєстрації','Registrations'),r)+stat('KYC',pct(k/r),tr('від реєстрацій','of registrations'))+stat(tr('Спроба депозиту','Deposit attempt'),pct(a/k),tr('від KYC','of KYC'))+stat('FTD',pct(f/a),tr('від спроб','of attempts'))+stat(tr('Загальна конверсія','Overall conversion'),pct(f/r),tr('FTD / реєстрації','FTD / registrations'));
+    nx.tick(r>=60);
+    if(mystery){ const enough=r>=60; $('#fOpts').querySelectorAll('button').forEach(b=>b.disabled=!enough||!!b.dataset.used); $('#fQuizHint').style.display=enough?'none':'block'; }
+  }
+  let last=performance.now(), shown='', paused=false; const sec=svg.closest('section.ride');
+  // Idle while the funnel ride is hidden or paused: no movement, no DOM writes.
+  function loop(t){ const dt=Math.min(3,(t-last)/16.7); last=t; if(sec.classList.contains('on')&&!paused) step(dt); raf=requestAnimationFrame(loop); }
+  raf=requestAnimationFrame(loop);
+  function reset(){ carts.forEach(c=>c.g.remove()); carts=[]; counts=[0,0,0,0]; render(); }
+  // «Пауза» freezes carts in place; «Старт» continues from the same spot.
+  $('#fPlay').onclick=()=>{ playing=!playing; paused=!playing; $('#fPlay').textContent=playing?TX.pause:TX.start; };
+  $('#fStep').onclick=()=>{ paused=false; for(let i=0;i<10;i++) setTimeout(spawn,i*120); };
+  $('#fReset').onclick=reset;
+  $('#fScen').onchange=e=>{ scen=e.target.value; mystery=null; $('#fQuiz').classList.add('hidden'); $('#fScen').disabled=false; nx.wait(scen); reset(); };
+  const EXPL=EN?EN_TEXT.expl.funnel:{
+    normal:'Усі кроки в нормі (≈70% / 55% / 80%). Просідання немає: різниця в межах шуму. Теж важливий висновок — не шукати причину там, де її немає.',
+    psp:'Спроб депозиту стільки ж, скільки в нормі (~55% від KYC), а успішних — лише ~45% замість ~80%. Гравці хочуть платити, але не можуть: платіжка або конкретний PSP. Наступний крок: розбити FTD за PSP і методом оплати, глянути логи платіжного сервісу.',
+    kyc:'Різко впав крок KYC (~40% замість ~70%), наступні кроки в нормі. Це зміна KYC-флоу або збій KYC-провайдера. Наступний крок: подивитись на помилки KYC і з якої дати почалось.',
+    traffic:'Усі кроки трохи нижчі за норму, жоден не обвалився. Схоже на інший склад трафіку (новий канал, гірша якість). Наступний крок: розбити за каналом залучення і порівняти з попередніми тижнями.'
+  };
+  $('#fMystery').onclick=()=>{ mystery=pick(Object.keys(SC)); $('#fScen').disabled=true; nx.hide(); reset();
+    $('#fQuiz').classList.remove('hidden'); $('#fFb').className='fb';
+    const o=$('#fOpts'); o.innerHTML='';
+    shuffle(Object.keys(SC)).forEach(k=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=NAMES[k]; b.disabled=true;
+      b.onclick=()=>{ const ok=k===mystery; o.querySelectorAll('button').forEach(x=>{x.disabled=true;x.dataset.used=1;});
+        b.classList.add(ok?'right':'wrong'); answered('funnel','riddle-'+mystery);
+        showFb($('#fFb'),ok?'ok':'no',(ok?'<b>'+TX.yes2+'</b> ':'<b>'+TX.no+'</b> '+TX.correctIs+' <b>'+NAMES[mystery]+'</b>. ')+EXPL[mystery]+'<br><br><button class="btn y" id="fAgain">'+TX.again+'</button>');
+        $('#fAgain').onclick=()=>$('#fMystery').click();
+        if(ok) award('funnel-'+mystery,2);
+        nx.open(mystery);
+        $('#fScen').disabled=false; };
+      o.appendChild(b); });
+    if(!playing) $('#fPlay').click();
+  };
+  nx.wait(scen);
+  render();
+})();
+
+/* ======================================================
+   2. RETENTION
+   ====================================================== */
+(function(){
+  const N=8, K=8, BASE=[100,40,30,25,22,20,18,17];
+  let scen='normal', mystery=null, T=-1, vals=[], timer=null;
+  const nx=nextCard('r','ret');
+  const tbl=$('#rTable');
+  function gen(){ const s=mystery||scen; vals=[];
+    for(let c=0;c<N;c++){ const row=[]; for(let k=0;k<K;k++){ let v=BASE[k];
+      if(k>0){ v+=rnd(-1.5,1.5); if(s==='new' && c>=5) v*=0.72; if(s==='event' && c+k===8) v*=0.62; }
+      row.push(Math.max(1,v)); } vals.push(row); } }
+  function build(){ let h='<tr><th>'+tr('Когорта','Cohort')+'</th>'; for(let k=0;k<K;k++) h+=`<th>${tr('Тиж.','Wk')} ${k}</th>`; h+='</tr>';
+    for(let c=0;c<N;c++){ h+=`<tr><th>W${c+1}</th>`; for(let k=0;k<K;k++) h+=`<td id="rc${c}_${k}"></td>`; h+='</tr>'; } tbl.innerHTML=h; }
+  function render(fresh){
+    $('#rWeek').textContent=tr('Календарний тиждень: ','Calendar week: ')+Math.max(T,0)+tr(' з 14',' of 14');
+    for(let c=0;c<N;c++) for(let k=0;k<K;k++){ const td=$(`#rc${c}_${k}`); const t=c+k;
+      if(t<=T){ const v=vals[c][k]; const a=k===0?0.15:Math.min(1,v/45);
+        td.style.background=k===0?'var(--line)':`rgba(28,117,88,${0.12+0.63*a})`; td.style.color='var(--ink)';
+        td.textContent=Math.round(v)+'%'; td.classList.toggle('new',fresh&&t===T); }
+      else { td.style.background=''; td.textContent=''; td.classList.remove('new'); } }
+    nx.tick(T>=11);
+    if(mystery) $('#rOpts').querySelectorAll('button').forEach(b=>b.disabled=T<11||!!b.dataset.used);
+  }
+  function stepW(){ if(T<14){ T++; render(true); } else stop(); }
+  function stop(){ clearInterval(timer); timer=null; $('#rPlay').textContent=TX.start; }
+  $('#rPlay').onclick=()=>{ if(timer){ stop(); return; } if(T>=14) { T=-1; } timer=setInterval(stepW,650); $('#rPlay').textContent=TX.pause; };
+  $('#rStep').onclick=stepW;
+  $('#rReset').onclick=()=>{ stop(); T=-1; gen(); render(); };
+  $('#rScen').onchange=e=>{ scen=e.target.value; mystery=null; $('#rQuiz').classList.add('hidden'); nx.wait(scen); stop(); T=-1; gen(); render(); };
+  const NAMES=EN?EN_TEXT.names.ret:{normal:'Нічого не сталося: шум',new:'Просіли нові когорти',event:'Подія в одну календарну дату'};
+  const EXPL=EN?EN_TEXT.expl.ret:{
+    normal:'Рядки й діагоналі однакові з точністю до шуму. Висновок: просідання немає.',
+    new:'Нижні рядки (W6–W8) нижчі по всіх тижнях життя, а старші когорти в ті самі дати в нормі. Проблема в тому, хто приходить або як проходить перший досвід: залучення, новий канал, онбординг.',
+    event:'Просіла діагональ: тиждень 8 календаря нижчий для <i>всіх</i> когорт, незалежно від віку. Це подія в продукті в конкретну дату: реліз, інцидент, зміна бонусних правил. Наступний крок: що змінилось у цю дату.'
+  };
+  $('#rMystery').onclick=()=>{ mystery=pick(['normal','new','event']); nx.hide(); stop(); T=-1; gen(); render();
+    $('#rQuiz').classList.remove('hidden'); $('#rFb').className='fb'; const o=$('#rOpts'); o.innerHTML='';
+    shuffle(Object.keys(NAMES)).forEach(k=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=NAMES[k]; b.disabled=true;
+      b.onclick=()=>{ const ok=k===mystery; o.querySelectorAll('button').forEach(x=>{x.disabled=true;x.dataset.used=1;}); b.classList.add(ok?'right':'wrong'); answered('ret','riddle-'+mystery);
+        showFb($('#rFb'),ok?'ok':'no',(ok?'<b>'+TX.yes2+'</b> ':'<b>'+TX.no+'</b> '+TX.correctIs+' <b>'+NAMES[mystery]+'</b>. ')+EXPL[mystery]+'<br><br><button class="btn y" id="rAgain">'+TX.again+'</button>');
+        $('#rAgain').onclick=()=>$('#rMystery').click(); if(ok) award('ret-'+mystery,2); nx.open(mystery); };
+      o.appendChild(b); });
+    $('#rPlay').click();
+  };
+  nx.wait(scen); build(); gen(); render();
+})();
+
+/* ======================================================
+   3. GGR
+   ====================================================== */
+(function(){
+  const svg=$('#gSvg'); const WEEKS=8;
+  let scen='normal', mystery=null, w=0, data=[], timer=null;
+  const nx=nextCard('g','ggr');
+  function gen(){ const s=mystery||scen; data=[];
+    for(let i=1;i<=WEEKS;i++){ let pl=10000*rnd(0.97,1.03), bp=50*rnd(0.97,1.03), hold=0.04*rnd(0.9,1.1);
+      if(s==='players'&&i>=6) pl*=0.7; if(s==='bets'&&i>=6) bp*=0.7; if(s==='hold'&&i===7) hold=0.012; if(s==='hold'&&i===6) hold=0.022;
+      data.push({pl,bp,hold,ggr:pl*bp*hold}); } }
+  function draw(){
+    svg.innerHTML=''; lowpolyBackdrop(svg,800,330);
+    const t=S('text',{x:20,y:26,'font-size':15,'font-weight':700,fill:'var(--ink)'},svg); t.textContent=tr('GGR по тижнях, $','Weekly GGR, $');
+    const maxG=26000, x0=40, bw=40, gap=14, base=230, hh=180;
+    S('line',{x1:x0-6,y1:base,x2:x0+WEEKS*(bw+gap),y2:base,stroke:'var(--ink)','stroke-width':1.2},svg);
+    for(let i=0;i<WEEKS;i++){ const x=x0+i*(bw+gap); const lb=S('text',{x:x+bw/2,y:base+18,'text-anchor':'middle','font-size':12,fill:'var(--ink2)'},svg); lb.textContent=tr('T','W')+(i+1);
+      if(i<w){ const g=data[i].ggr; const h=hh*g/maxG; const y=base-h;
+        S('polygon',{points:`${x},${base} ${x},${y+6} ${x+bw/2},${y} ${x+bw},${y+6} ${x+bw},${base}`,fill:'var(--accent)'},svg);
+        S('polygon',{points:`${x+bw/2},${y} ${x+bw},${y+6} ${x+bw},${base} ${x+bw/2},${base}`,fill:'#00000018'},svg);
+        const v=S('text',{x:x+bw/2,y:y-6,'text-anchor':'middle','font-size':11,fill:'var(--ink)'},svg); v.textContent=(g/1000).toFixed(1)+'k'; } }
+    // factor gauges for current week vs avg of weeks 1-5
+    const gx=500; const t2=S('text',{x:gx,y:26,'font-size':15,'font-weight':700,fill:'var(--ink)'},svg); t2.textContent=tr('Множники: тиждень ','Factors: week ')+(w||'—')+tr(' проти T1–T5',' vs W1–W5');
+    const keys=[['pl',tr('Гравці','Players'),'var(--s1)'],['bp',tr('Ставки на гравця','Bets per player'),'var(--s2)'],['hold','Hold','var(--s3)']];
+    keys.forEach(([k,name,c],j)=>{ const y=60+j*60; const lab=S('text',{x:gx,y:y,'font-size':13,fill:'var(--ink)','font-weight':600},svg); lab.textContent=name;
+      S('rect',{x:gx,y:y+8,width:260,height:22,rx:6,fill:'#ffffffaa',stroke:'var(--ink)','stroke-width':1},svg);
+      S('line',{x1:gx+200,y1:y+4,x2:gx+200,y2:y+34,stroke:'var(--ink)','stroke-dasharray':'3 3'},svg);
+      if(w>0){ const avg=data.slice(0,5).reduce((a,d)=>a+d[k],0)/5; const idx=data[w-1][k]/avg; const bwid=Math.max(4,Math.min(258,200*idx));
+        S('polygon',{points:`${gx+1},${y+9} ${gx+bwid},${y+9} ${gx+bwid-6},${y+29} ${gx+1},${y+29}`,fill:c},svg);
+        const tx=S('text',{x:gx+266,y:y+25,'font-size':13,'font-weight':700,fill:idx<0.85?'var(--bad)':'var(--ink)'},svg); tx.textContent=Math.round(idx*100); } });
+    const n=S('text',{x:gx,y:250,'font-size':12,fill:'var(--ink2)'},svg); n.textContent=tr('100 = середнє T1–T5 (пунктир)','100 = W1–W5 average (dashed)');
+  }
+  function stats(){ if(!w){ $('#gStats').innerHTML=''; return; } const d=data[w-1];
+    $('#gStats').innerHTML=stat(tr('Гравці','Players'),fmt(d.pl))+stat(tr('Ставки на гравця','Bets per player'),'$'+d.bp.toFixed(1))+stat('Hold',pct(d.hold,2),tr('GGR / ставки','GGR / bets'))+stat('GGR','$'+fmt(d.ggr),tr('тиждень ','week ')+w); }
+  function render(){ draw(); stats(); nx.tick(w>=7); if(mystery) $('#gOpts').querySelectorAll('button').forEach(b=>b.disabled=w<7||!!b.dataset.used); }
+  function stepW(){ if(w<WEEKS){ w++; render(); } else stop(); }
+  function stop(){ clearInterval(timer); timer=null; $('#gPlay').textContent=TX.start; }
+  $('#gPlay').onclick=()=>{ if(timer){ stop(); return; } if(w>=WEEKS) w=0; timer=setInterval(stepW,800); $('#gPlay').textContent=TX.pause; };
+  $('#gStep').onclick=stepW; $('#gReset').onclick=()=>{ stop(); w=0; gen(); render(); };
+  $('#gScen').onchange=e=>{ scen=e.target.value; mystery=null; $('#gQuiz').classList.add('hidden'); nx.wait(scen); stop(); w=0; gen(); render(); };
+  const NAMES=EN?EN_TEXT.names.ggr:{players:'Стало менше гравців',bets:'Гравці менше ставлять',hold:'Низький hold: волатильність / джекпот'};
+  const EXPL=EN?EN_TEXT.expl.ggr:{
+    players:'Впав тільки множник «гравці» (~70), ставки на гравця і hold у нормі. Далі — сегменти: канал, гео, платформа; нові чи старі гравці.',
+    bets:'Гравців стільки ж, hold у нормі, а ставки на гравця ~70. Це поведінка: менше сесій або менші ставки. Далі — розбити на сесії на гравця × ставку за сесію, глянути VIP і ліміти.',
+    hold:'Гравці й ставки в нормі, впав лише hold (T6 ≈ 2.2%, T7 ≈ 1.2%), а на T8 повернувся. Це волатильність: джекпот або великий виграш. Перевірити топ-виграші тижня і внесок кількох хайролерів. Продукт тут ні до чого.'
+  };
+  $('#gMystery').onclick=()=>{ mystery=pick(['players','bets','hold']); nx.hide(); stop(); w=0; gen(); render();
+    $('#gQuiz').classList.remove('hidden'); $('#gFb').className='fb'; const o=$('#gOpts'); o.innerHTML='';
+    shuffle(Object.keys(NAMES)).forEach(k=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=NAMES[k]; b.disabled=true;
+      b.onclick=()=>{ const ok=k===mystery; o.querySelectorAll('button').forEach(x=>{x.disabled=true;x.dataset.used=1;}); b.classList.add(ok?'right':'wrong'); answered('ggr','riddle-'+mystery);
+        showFb($('#gFb'),ok?'ok':'no',(ok?'<b>'+TX.yes2+'</b> ':'<b>'+TX.no+'</b> '+TX.correctIs+' <b>'+NAMES[mystery]+'</b>. ')+EXPL[mystery]+'<br><br><button class="btn y" id="gAgain">'+TX.again+'</button>');
+        $('#gAgain').onclick=()=>$('#gMystery').click(); if(ok) award('ggr-'+mystery,2); nx.open(mystery); };
+      o.appendChild(b); });
+    $('#gPlay').click();
+  };
+  nx.wait(scen); gen(); render();
+})();
+
+/* ======================================================
+   4. A/B
+   ====================================================== */
+(function(){
+  const svg=$('#aSvg'); const PLAN=30, MAXD=45, BASE=0.10;
+  let eff=0, srm=false, mystery=null, day=0, nA=0,nB=0,cA=0,cB=0, ps=[], timer=null, decided=false;
+  const nx=nextCard('a','ab');
+  function truth(){ return mystery||{eff,srm}; }
+  function zp(){ const pA=cA/nA, pB=cB/nB, pp=(cA+cB)/(nA+nB); const se=Math.sqrt(pp*(1-pp)*(1/nA+1/nB)); if(!se) return {p:1,diff:0,lo:0,hi:0};
+    const z=(pB-pA)/se; const p=2*(1-Phi(Math.abs(z))); const se2=Math.sqrt(pA*(1-pA)/nA+pB*(1-pB)/nB); const diff=pB-pA;
+    return {p,diff,lo:diff-1.96*se2,hi:diff+1.96*se2,pA,pB}; }
+  function srmP(){ const n=nA+nB; if(!n) return 1; const e=n/2; const chi=((nA-e)**2+(nB-e)**2)/e; return 2*(1-Phi(Math.sqrt(chi))); }
+  function stepD(){ if(day>=MAXD){ stop(); return; } day++; const t=truth();
+    const tot=Math.round(rnd(960,1040)); const shareB=t.srm?0.46:0.5; const b=binom(tot,shareB), a=tot-b;
+    nA+=a; nB+=b; cA+=binom(a,BASE); cB+=binom(b,BASE+t.eff); ps.push(zp().p); render(); }
+  function draw(){ svg.innerHTML=''; const x0=50,x1=780,y0=20,y1=220; const X=d=>x0+(x1-x0)*d/MAXD; const Y=p=>y1-(y1-y0)*Math.min(1,p);
+    S('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'#ffffffaa',stroke:'var(--ink)','stroke-width':1},svg);
+    S('rect',{x:x0,y:Y(0.05),width:x1-x0,height:y1-Y(0.05),fill:'var(--bad)','fill-opacity':0.13},svg);
+    S('line',{x1:x0,y1:Y(0.05),x2:x1,y2:Y(0.05),stroke:'var(--bad)','stroke-dasharray':'4 4'},svg);
+    const l=S('text',{x:x1-4,y:Y(0.05)-4,'text-anchor':'end','font-size':12,fill:'var(--bad)'},svg); l.textContent='p = 0.05';
+    S('line',{x1:X(PLAN),y1:y0,x2:X(PLAN),y2:y1,stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'6 4'},svg);
+    const pl=S('text',{x:X(PLAN)+4,y:y0+14,'font-size':12,'font-weight':700,fill:'var(--ink)'},svg); pl.textContent=tr('план: день 30','plan: day 30');
+    [0,0.25,0.5,0.75,1].forEach(p=>{ const t=S('text',{x:x0-6,y:Y(p)+4,'text-anchor':'end','font-size':11,fill:'var(--ink2)'},svg); t.textContent=p; });
+    [0,10,20,30,40].forEach(d=>{ const t=S('text',{x:X(d),y:y1+16,'text-anchor':'middle','font-size':11,fill:'var(--ink2)'},svg); t.textContent=d; });
+    const tl=S('text',{x:x0,y:y1+34,'font-size':12,fill:'var(--ink2)'},svg); tl.textContent=tr('день тесту; вісь Y: p-value','test day; Y axis: p-value');
+    if(ps.length){ let d=''; ps.forEach((p,i)=>d+=(i?' L':'M')+X(i+1)+' '+Y(p)); S('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2.5},svg);
+      ps.forEach((p,i)=>{ if(p<0.05) S('polygon',{points:`${X(i+1)},${Y(p)-5} ${X(i+1)+5},${Y(p)} ${X(i+1)},${Y(p)+5} ${X(i+1)-5},${Y(p)}`,fill:'var(--bad)'},svg); }); }
+  }
+  function render(){ draw(); if(!day){ $('#aStats').innerHTML=stat(tr('День','Day'),'0'); return; } const r=zp(), sp=srmP();
+    const under=ps.filter(p=>p<0.05).length;
+    $('#aStats').innerHTML=stat(tr('День','Day'),day+tr(' / план ',' / plan ')+PLAN)+stat(tr('Гравців A / B','Players A / B'),fmt(nA)+' / '+fmt(nB))+stat(tr('Конверсія A / B','Conversion A / B'),pct(r.pA,2)+' / '+pct(r.pB,2))
+      +stat(tr('Різниця B − A','Difference B − A'),(r.diff*100).toFixed(2)+' '+TX.pp,tr('95% ДІ: ','95% CI: ')+(r.lo*100).toFixed(2)+' … '+(r.hi*100).toFixed(2))
+      +stat('p-value',r.p.toFixed(3),tr('z-test для пропорцій','z-test for proportions'))+stat('SRM p-value',sp<0.001?'<0.001':sp.toFixed(3),sp<0.01?tr('⚠ розподіл зламаний','⚠ split is broken'):tr('розподіл ок','split ok'))
+      +stat(tr('Днів з p < 0.05','Days with p < 0.05'),under,tr('спокуса зупинитись','temptation to stop')); }
+  function stop(){ clearInterval(timer); timer=null; $('#aPlay').textContent=TX.start; }
+  function reset(){ stop(); day=0;nA=nB=cA=cB=0;ps=[];decided=false; $('#aFb').className='fb'; nx.hide(); render(); }
+  $('#aPlay').onclick=()=>{ if(timer){ stop(); return; } timer=setInterval(stepD,220); $('#aPlay').textContent=TX.pause; };
+  $('#aStep').onclick=stepD; $('#aReset').onclick=reset;
+  $('#aEff').onchange=e=>{ eff=+e.target.value; mystery=null; reset(); };
+  $('#aSrm').onchange=e=>{ srm=e.target.checked; mystery=null; reset(); };
+  $('#aMystery').onclick=()=>{ mystery={eff:pick([0,0,0.01,0.02]),srm:Math.random()<0.25}; reset();
+    showFb($('#aFb'),'mid',tr('🎲 Загадка: справжній ефект і наявність SRM приховані. Запусти тест і прийми рішення.','🎲 Riddle: the true effect and SRM are hidden. Run the test and make a decision.')); };
+  document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{
+    if(!day){ showFb($('#aFb'),'mid',tr('Спершу запусти тест.','Run the test first.')); return; }
+    answered('ab','decision');
+    const t=truth(), dec=b.dataset.dec, r=zp(), sp=srmP(); const early=day<PLAN; let kind='no', msg='';
+    const real=tr('Насправді: ефект ','In fact: effect ')+(t.eff?('+'+t.eff*100+' '+TX.pp):'0')+tr(', SRM-баг: ',', SRM bug: ')+(t.srm?tr('так','yes'):tr('ні','no'))+'.';
+    const spS=sp<0.001?'<0.001':sp.toFixed(3), ci=(r.diff*100).toFixed(2)+' '+TX.pp+' ('+tr('ДІ ','CI ')+(r.lo*100).toFixed(2)+' … '+(r.hi*100).toFixed(2)+')';
+    if(t.srm && sp<0.01){ if(dec==='srm'){ kind='ok'; msg=tr('<b>Правильно.</b> SRM p = '+spS+': групи розподілені не 50/50, тож результатам не віримо. Шукати причину в рандомізації або логуванні.','<b>Correct.</b> SRM p = '+spS+': the groups are not split 50/50, so we don\'t trust the results. Look for the cause in randomisation or logging.'); award('ab-srm',3); }
+      else { msg=tr('<b>Стоп.</b> SRM p = '+spS+': розподіл зламаний. Спершу перевіряємо SRM, і лише потім дивимось на p-value метрики.','<b>Stop.</b> SRM p = '+spS+': the split is broken. Check SRM first, and only then look at the metric\'s p-value.'); } }
+    else if(dec==='srm'){ msg=t.srm? tr('<b>Рано.</b> SRM-баг є, але даних ще замало, щоб chi-square це показав (SRM p = '+sp.toFixed(3)+'). Ще кілька днів.','<b>Too early.</b> There is an SRM bug, but not enough data yet for chi-square to show it (SRM p = '+sp.toFixed(3)+'). A few more days.') : tr('<b>Ні.</b> SRM p = '+sp.toFixed(3)+': розподіл у нормі.','<b>No.</b> SRM p = '+sp.toFixed(3)+': the split is fine.'); }
+    else if(early){ kind='mid'; msg=tr('<b>Підглядання.</b> День '+day+' з '+PLAN+'. Рішення до запланованого кінця підвищує ризик хибного висновку. Поглянь на графік: в A/A p-value теж іноді падає нижче 0.05.','<b>Peeking.</b> Day '+day+' of '+PLAN+'. Deciding before the planned end raises the risk of a false conclusion. Look at the chart: in an A/A test the p-value also sometimes dips below 0.05.'); }
+    else { // verdict by the pre-registered rule, not by the hidden truth
+      const ruleShip=r.p<0.05&&r.diff>0; const right=ruleShip?dec==='ship':dec==='noship';
+      if(right){ kind='ok'; msg=tr('<b>Правильне рішення.</b> p = '+r.p.toFixed(3)+', різниця '+ci+'.','<b>Right decision.</b> p = '+r.p.toFixed(3)+', difference '+ci+'.'); award('ab-'+(t.eff?'ship':'noship'),3);
+        if(t.eff>0 && !ruleShip) msg+='<br><br>'+tr('<b>Ефект насправді був, але тест його не побачив.</b> При power 80% таке стається приблизно в 1 з 5 тестів. «Не значуще» ≠ «ефекту немає»: дивись на довірчий інтервал.','<b>There was a real effect, but the test missed it.</b> With 80% power this happens in about 1 in 5 tests. "Not significant" ≠ "no effect": look at the confidence interval.');
+        if(t.eff===0 && ruleShip) msg+='<br><br>'+tr('<b>Хибнопозитивний результат.</b> Ефекту не було, але p < 0.05: при α = 0.05 таке трапляється в ~5% тестів. Саме тому важливі guardrail-метрики і повторні тести.','<b>False positive.</b> There was no effect, but p < 0.05: with α = 0.05 this happens in ~5% of tests. That\'s why guardrail metrics and repeat tests matter.'); }
+      else { msg=tr('<b>Рішення не відповідає даним.</b> p = '+r.p.toFixed(3)+'. Рішення приймаємо за правилом, зафіксованим до старту.','<b>The decision doesn\'t match the data.</b> p = '+r.p.toFixed(3)+'. Decide by the rule fixed before the start.'); } }
+    showFb($('#aFb'),kind,msg+'<br><span class="muted">'+real+'</span>');
+    if(!early || (t.srm && sp<0.01)){ const k=t.srm?'srm':(t.eff?'effect':'null'); if(!decided || nx.key!==k){ decided=true; nx.key=k; nx.open(k); } }
+  });
+  render();
+})();
+
+/* ======================================================
+   5. SAMPLE SIZE
+   ====================================================== */
+(function(){
+  const za=1.959964, zb=0.841621;
+  function exact(p1,p2){ const pb=(p1+p2)/2; return (za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2/((p2-p1)**2); }
+  function calc(){ const p=(+$('#sP').value)/100, d=(+$('#sD').value)/100, n=+$('#sN').value;
+    if(!(p>0&&p<1&&d>0&&p+d<1&&n>0)){ $('#sOut').innerHTML=stat(tr('Помилка','Error'),tr('перевір значення','check the values')); return; }
+    const lehr=16*p*(1-p)/(d*d), ex=exact(p,p+d); const mde=Math.sqrt(16*p*(1-p)/n);
+    $('#sOut').innerHTML=stat(tr('Правило Лера','Lehr\'s rule'),fmt(lehr),tr('гравців на групу','players per group'))+stat(tr('Точна формула','Exact formula'),fmt(ex),tr('гравців на групу','players per group'))+stat(tr('Разом на тест','Total for the test'),fmt(ex*2),tr('2 групи','2 groups'));
+    $('#sOut2').innerHTML=stat(tr('Мінімальний помітний ефект','Minimum detectable effect'),(mde*100).toFixed(1)+' '+TX.pp,tr('з '+fmt(n)+' на групу (за Лером)','with '+fmt(n)+' per group (Lehr)'))+stat(tr('Тобто','I.e.'),tr('з ','from ')+pct(p,0)+tr(' до ',' to ')+pct(Math.min(1,p+mde),1));
+    const svg=$('#sSvg'); svg.innerHTML=''; const max=Math.max(ex,n)*1.05; const W=740;
+    [[tr('Є','Have'),n,'var(--s1)',10],[tr('Треба','Need'),ex,'var(--accent)',50]].forEach(([lab,v,c,y])=>{ const w=Math.max(4,W*v/max);
+      S('polygon',{points:`50,${y} ${50+w},${y} ${50+w-8},${y+28} 50,${y+28}`,fill:c},svg);
+      const t=S('text',{x:4,y:y+19,'font-size':14,'font-weight':700,fill:'var(--ink)'},svg); t.textContent=lab;
+      const t2=S('text',{x:Math.min(50+w+6,700),y:y+19,'font-size':13,fill:'var(--ink)'},svg); t2.textContent=fmt(v); });
+  }
+  ['#sP','#sD','#sN'].forEach(s=>$(s).addEventListener('input',calc)); calc();
+})();
+
+/* ======================================================
+   MCQ engine (formulas, SQL, sample)
+   ====================================================== */
+function mcq(root, key, qs){
+  qs=i18nData(qs, EN_TEXT[key]);
+  let i=0, streak=0, order=shuffle(qs.map((_,j)=>j));
+  function show(){ const q=qs[order[i]]; root.innerHTML=`<p class="muted">${tr('Питання','Question')} ${i+1} ${tr('з','of')} ${qs.length}, ${tr('серія','streak')}: ${streak}</p><p><b>${q.q}</b></p>${q.code?`<pre>${q.code}</pre>`:''}<div class="opts"></div><div class="fb"></div>`;
+    const o=root.querySelector('.opts'), fb=root.querySelector('.fb'); let tried=false;
+    shuffle(q.o.map((t,j)=>({t,j}))).forEach(({t,j})=>{ const b=document.createElement('button'); b.className='opt'; b.innerHTML=t;
+      b.onclick=()=>{ const ok=j===0; b.classList.add(ok?'right':'wrong');
+        if(ok){ o.querySelectorAll('button').forEach(x=>x.disabled=true); if(!tried){ streak++; award(key+'-'+order[i],1); } answered(key,key+'-'+order[i]);
+          showFb(fb,'ok','<b>'+TX.yes+'</b> '+q.e+'<br><br><button class="btn y nx">'+TX.next+'</button>'); fb.querySelector('.nx').onclick=()=>{ i=(i+1)%qs.length; if(i===0) order=shuffle(order); show(); }; }
+        else { tried=true; streak=0; b.disabled=true; showFb(fb,'no','<b>'+TX.no+'</b> '+(q.w||TX.retry)); } };
+      o.appendChild(b); }); }
+  show();
+}
+
+mcq($('#sQuiz'),'sample',[
+  {q:'D1 retention 30%, у тебе 2 000 гравців на групу. Який найменший ефект тест реально помітить (α 0.05, power 0.8)?',o:['≈ 4 п.п. (з 30% до 34%)','≈ 1 п.п.','≈ 0.5 п.п.','≈ 15 п.п.'],e:'√(16 × 0.3 × 0.7 / 2000) ≈ 0.041, тобто ≈ 4 п.п. Дрібніші покращення тест не побачить.',w:'Порахуй δ = √(16 × p(1−p) / n).'},
+  {q:'Нова гра в social casino, тестових гравців мало. Яка головна метрика буде найчутливішою?',o:['D1 retention або частка перших покупок','Дохід на гравця','LTV за 180 днів','NGR оператора'],e:'Бінарні метрики з високим baseline мають менший шум. Дохід на гравця шумний через «китів», а LTV за 180 днів ще просто немає.'},
+  {q:'Тест завершився: p = 0.21. Як правильно сформулювати висновок?',o:['Тест не виявив ефекту; ефект менший за MDE ми не виключаємо — дивимось на довірчий інтервал','Ефекту немає, B не працює','B гірший за A','Треба продовжити тест, поки p не стане < 0.05'],e:'«Не значуще» ≠ «ефекту немає». А продовжувати до p < 0.05 — це підглядання.'},
+  {q:'A/B неможливий: гравців замало, а гру треба оцінити за 2 тижні. Що робиш?',o:['Порівнюю D1/D7, частку перших покупок і ARPDAU з бенчмарками попередніх запусків','Запускаю A/B на 200 гравців і дивлюсь p-value','Оцінюю тільки за доходом за перший день','Нарізаю гравців на сегменти й шукаю, де спрацювало'],e:'Для запуску гри порівняння з попередніми запусками за ті самі дні життя часто дає більше, ніж слабкий A/B.'},
+  {q:'Що з цього — best practice саме ДО старту тесту?',o:['Зафіксувати метрику, тривалість і правило рішення','Перевіряти p-value щодня','Додати якомога більше груп','Обрати сегменти після результатів'],e:'Дизайн фіксується заздалегідь, інакше результат легко «підігнати».'}
+]);
+
+mcq($('#qForm'),'form',[
+  {q:'Retention D7 (classic) — це…',o:['частка когорти, активна рівно на 7-й день після реєстрації','частка когорти, активна хоча б раз у дні 1–7','активні за 7 днів / усі зареєстровані за весь час','DAU / MAU'],e:'Classic — рівно день N. Rolling — будь-який із днів 1–N. Кажи, який рахуєш.'},
+  {q:'Конверсія в FTD — це…',o:['FTD / реєстрації за обране вікно (наприклад, 7 днів)','депозити / відвідувачі сайту','FTD / усі депозити','гравці, що повернулись / FTD'],e:'Уточнюй вікно і знаменник.'},
+  {q:'ARPU — це…',o:['дохід / активні користувачі','дохід / платники','дохід / зареєстровані за весь час','LTV / CAC'],e:'ARPPU — дохід / платники.'},
+  {q:'Як пов\'язані ARPU і ARPPU?',o:['ARPU = частка платників × ARPPU','ARPU = ARPPU − частка платників','ARPU = ARPPU / LTV','ARPPU = ARPU × churn'],e:'Тому ARPU може впасти через конверсію в платника, а може — через менший чек.'},
+  {q:'LTV (спрощено) — це…',o:['ARPU за період / churn за період','ARPU × churn','дохід першого місяця','CAC × retention'],e:'Точніше — кумулятивний дохід на гравця когорти до дня N. В iGaming рахуй на NGR.'},
+  {q:'GGR — це…',o:['ставки − виграші','депозити − виведення','ставки − бонуси','NGR + податки'],e:'GGR = bets − wins.'},
+  {q:'NGR — це…',o:['GGR − бонуси − податки/збори (визначення різне в компаніях)','GGR + бонуси','депозити − бонуси','ставки × hold'],e:'Завжди перепитуй, як NGR рахують саме в них.'},
+  {q:'Hold — це…',o:['GGR / ставки = 1 − RTP','виграші / ставки','RTP / ставки','бонуси / GGR'],e:'RTP 96%, тож теоретичний hold 4%.'},
+  {q:'GGR тижня впав на 40%, гравців і ставок стільки ж. Найімовірніше…',o:['низький фактичний hold: джекпот або великий виграш — волатильність','зламався онбординг','впав PSP','гірший трафік'],e:'GGR = гравці × ставки на гравця × hold. Якщо впав тільки hold — перевір топ-виграші.'},
+  {q:'Для бонусного A/B-тесту головна фінансова метрика — …',o:['NGR','GGR','кількість ставок','депозити'],e:'Бонус — витрата, тому оцінюємо NGR, а не GGR.'},
+  {q:'Конверсія в кожному гео не змінилась, а загальна впала. Найімовірніше…',o:['змінився склад трафіку: виросла частка гео з низькою конверсією (mix shift, парадокс Сімпсона)','помилка в даних','продукт погіршився в усіх гео','сезонність'],e:'Загальна метрика — середнє, зважене на частки сегментів. Дивись не лише на конверсію сегментів, а й на їхню частку в трафіку.'},
+  {q:'SRM — це…',o:['розбіжність реального розподілу груп із запланованим (перевірка chi-square)','мінімальний помітний ефект','похибка вимірювання retention','поправка на множинні порівняння'],e:'Sample Ratio Mismatch. Якщо SRM є, результатам тесту не віримо.'}
+]);
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+mcq($('#qSql'),'sql',[
+  {q:'Сьогодні 2026-03-10. Запит повертає 0.25. Яка правка дасть чесну конверсію в FTD за 7 днів?',code:esc(`-- players: player_id | reg_date   | ftd_date
+--          A         | 2026-03-01 | 2026-03-03
+--          B         | 2026-03-02 | NULL
+--          C         | 2026-03-08 | NULL
+--          D         | 2026-03-09 | NULL
+SELECT COUNT(*) FILTER (WHERE ftd_date <= reg_date + 7)::numeric
+       / COUNT(*) AS conv_7d
+FROM players
+WHERE reg_date >= DATE '2026-03-01';`),o:['Додати reg_date &lt; CURRENT_DATE - 7: у C і D 7-денне вікно ще не закрилось','Замінити reg_date + 7 на reg_date + INTERVAL \'7 days\': date + 7 додає не дні','Обгорнути ftd_date у COALESCE(ftd_date, CURRENT_DATE): FILTER не враховує NULL','Замінити &lt;= на &lt;: умова захоплює 8-й день і занижує конверсію'],e:'Після правки лишаються A і B, тож 0.50. У PostgreSQL <code>date + 7</code> — це саме +7 днів. COALESCE поставив би сьогоднішню дату тим, хто ще не депонував: C і D (вікно ще відкрите) стали б «FTD», B ні (2026-03-10 пізніше за 2026-03-09), і дав би 0.75.',w:'Подивись, скільки днів минуло від реєстрації C і D до сьогодні.'},
+  {q:'Що поверне запит?',code:esc(`-- players:  A, B, C
+-- sessions: A, A, A, B      (C has no sessions)
+SELECT COUNT(*) AS players
+FROM players p
+JOIN sessions s ON s.player_id = p.player_id;`),o:['4','3','2','5'],e:'JOIN множить рядки: A дає 3 рядки, B — 1, C випадає (INNER JOIN). Гравців насправді 2 — <code>COUNT(DISTINCT p.player_id)</code>. LEFT JOIN дав би 5.',w:'Порахуй рядки після JOIN, а не гравців.'},
+  {q:'Що поверне запит (classic D7)?',code:esc(`-- cohort:   A, B, C, D — all reg_date = 2026-03-01
+-- activity: A 2026-03-08 | B 2026-03-05 | C 2026-03-08 | C 2026-03-02
+SELECT COUNT(DISTINCT a.player_id)::numeric
+       / COUNT(DISTINCT c.player_id) AS d7
+FROM cohort c
+LEFT JOIN activity a ON a.player_id = c.player_id
+WHERE a.act_date = c.reg_date + 7;`),o:['1.00','0.50','0.75','0.25'],e:'Правильний D7 — 2 з 4 = 0.50, але WHERE на колонці правої таблиці відкидає B і D, і LEFT JOIN стає INNER: 2 / 2 = 1.00. Умову треба перенести в <code>ON</code>.',w:'Подивись, які рядки cohort залишаться після WHERE.'},
+  {q:'Хотіли перший депозит кожного гравця. Що поверне запит?',code:esc(`-- deposits: A $50 2026-03-01 09:00 | A $20 2026-03-02 10:00
+--           B $10 2026-03-01 08:00 | B $30 2026-03-03 12:00
+SELECT player_id, amount FROM (
+  SELECT player_id, amount,
+         ROW_NUMBER() OVER (ORDER BY created_at) AS rn
+  FROM deposits
+) t
+WHERE rn = 1;`),o:['1 рядок: B, $10','2 рядки: A $50 і B $10','1 рядок: A, $50','2 рядки: A $20 і B $30'],e:'Без <code>PARTITION BY player_id</code> нумерація йде по всій таблиці, і rn = 1 лише в найранішого депозиту — B о 08:00.',w:'Без PARTITION BY нумерація одна на всю таблицю.'},
+  {q:'Сьогодні 2026-03-10, дані за сьогодні ще збираються. Classic D7 = активність рівно в день reg_date + 7. Яку найпізнішу дату реєстрації можна включити?',code:esc(`SELECT c.reg_date, ...
+FROM cohort c
+LEFT JOIN activity a
+  ON a.player_id = c.player_id AND a.act_date = c.reg_date + 7
+WHERE c.reg_date <= ???;`),o:['2026-03-02','2026-03-03','2026-03-09','2026-03-01'],e:'Для 2026-03-02 сьомий день — 2026-03-09, учора, день повний. Для 2026-03-03 сьомий день — сьогодні, і він ще не закінчився. Тобто <code>reg_date &lt;= CURRENT_DATE - 8</code>.',w:'Порахуй сьомий день для кожної дати і порівняй із сьогоднішнім.'},
+  {q:'Що буде в колонці wow для тижня 2026-02-09?',code:esc(`-- weekly_retention: 2026-02-02 18.0 | 2026-02-09 17.0 | 2026-02-16 14.0
+SELECT week, d7,
+       d7 - LAG(d7) OVER (ORDER BY week) AS wow
+FROM weekly_retention
+WHERE week >= DATE '2026-02-09';`),o:['NULL','−1.0','0','17.0'],e:'WHERE виконується до віконних функцій: тиждень 2026-02-02 відкинуто, і для 2026-02-09 попереднього рядка немає. Щоб отримати −1.0, фільтр треба робити у зовнішньому запиті.',w:'Згадай порядок: FROM, WHERE, віконні функції.'}
+]);
+
+/* ======================================================
+   6. CASES
+   ====================================================== */
+(function(){
+  const CASES_UA=[
+    {title:'Конверсія з реєстрації до FTD впала',ck:[[0],[1],[2,3],[2,3],[2,3],[3],[2],[2,3],[2,3]],intro:'Менеджер: «Конверсія з реєстрації в перший депозит за тиждень впала з 22% до 17%. Розберись».',
+     steps:[
+      {q:'З чого почнеш?',o:[
+        {t:'Уточню визначення (вікно, знаменник), період порівняння і чи падіння в усіх',ok:1,r:'Конверсія = FTD за 7 днів / реєстрації. Порівняння: цей тиждень проти минулого. Падіння в загальній цифрі по всіх гео.'},
+        {t:'Одразу скажу: найімовірніше, впав PSP',f:'Це гіпотеза без жодних даних. Менеджер хоче побачити хід думок, а не вгадування.'},
+        {t:'Одразу розіб\'ю конверсію на сегменти',f:'Сегменти будуть, але спершу треба знати, що саме рахуємо: вікно, знаменник, з чим порівнюємо.'}]},
+      {q:'Визначення зрозуміле. Далі?',o:[
+        {t:'Перевірю дані: трекінг, ETL, тестові акаунти, неповні 7-денні вікна',ok:1,r:'Свіжі дні з неповним вікном виключили — падіння лишилось: з 22% до 18%. Трекінг подій у нормі, тестові акаунти виключені.'},
+        {t:'Розіб\'ю на сегменти',f:'Добрий крок, але спершу переконайся, що падіння реальне, а не артефакт даних. Частина «падіння» тут — якраз неповні вікна.'},
+        {t:'Перевірю, чи не було релізів',f:'Логічно, але якщо дані криві, ти шукатимеш причину того, чого немає. Спершу дані.'}]},
+      {q:'Падіння реальне. Що далі?',o:[
+        {t:'Сегменти: платформа/версія, гео, канал, нові/старі',ok:1,r:'Реєстрацій ~10 000 на тиждень, з них Android ~4 500. iOS і web стабільні (~22%). Android: з 21% до 12%. Гео і канали без аномалій.'},
+        {t:'Подивлюсь на конкурентів і сезонність',f:'Зовнішні причини — після внутрішніх. Сегменти дешевші й швидше звужують пошук.'},
+        {t:'Розкладу воронку по кроках для всіх гравців',f:'Можна, але без сегментів сигнал Android розмиється в загальній цифрі.'}]},
+      {q:'Проблема на Android. Що перевіриш далі?',o:[
+        {t:'Коли почалось: різко чи поступово, і що співпало за часом',ok:1,r:'Різко, з вівторка. У понеділок увечері вийшов реліз Android 3.14.'},
+        {t:'Попрошу відкотити останній реліз Android',f:'Рано: ти ще не знаєш, що причина в релізі, і не знаєш, на якому кроці зламалось.'},
+        {t:'Порівняю Android-трафік за каналами',f:'Можна, але різке падіння на одній платформі частіше пов\'язане з подією в продукті. Спершу — коли почалось.'}]},
+      {q:'Збіг з релізом. Як локалізувати проблему?',o:[
+        {t:'Розкладу Android-воронку: KYC, спроба депозиту, успішний депозит, за версією апки',ok:1,r:'KYC без змін. Спроби депозиту без змін. Успішні депозити −45% тільки на версії 3.14.'},
+        {t:'Попрошу dev відкотити 3.14',f:'Рішення про відкат приймає команда, а тобі спершу треба показати, де саме зламалось.'},
+        {t:'Розіб\'ю Android за гео',f:'Гео вже перевірили — без аномалій. Потрібен крок воронки.'}]},
+      {q:'Яка найімовірніша гіпотеза?',o:[
+        {t:'Реліз 3.14 зламав форму оплати на Android',ok:1,r:'Гіпотеза: збій платіжного кроку в Android 3.14. Перевірка: помилки форми оплати й частка відправлених форм (submit) за версією застосунку.'},
+        {t:'Гірший трафік на Android',f:'Тоді просіли б усі кроки, а не лише успішний депозит, і не збіглось би з релізом.'},
+        {t:'Збій у PSP, не пов\'язаний з релізом',f:'Тоді постраждали б і iOS та web, а вони стабільні. Проблема лише у версії 3.14.'}]},
+      {q:'Менеджер: «Скільки ми на цьому втрачаємо?» Середній NGR гравця за перші 30 днів після FTD — $60.',o:[
+        {t:'≈ $24 000 на тиждень: 4 500 реєстрацій Android × −9 п.п. ≈ 400 втрачених FTD × $60. Це ≈ $3 500 на день',ok:1,r:'Втрати ≈ $24k на тиждень, ≈ $3.5k на кожен день очікування. Аргумент за швидкий фікс або відкат, а не за «подивимось наступного тижня».'},
+        {t:'≈ $270 000: 4 500 реєстрацій Android × $60',f:'Ти рахуєш усіх, хто зареєструвався на Android. Втрачені тільки ті FTD, яких не стало: 4 500 × 9 п.п. ≈ 400.'},
+        {t:'Без A/B-тесту оцінити неможливо',f:'Порядок величини можна і треба оцінити одразу: втрачені FTD × цінність FTD. Саме це визначає терміновість.'}]},
+      {q:'Менеджер: «Чому б не відкотити 3.14 прямо зараз, не чекаючи логів?»',o:[
+        {t:'Якщо відкат дешевий і безпечний — так, паралельно з аналізом логів: кожен день коштує ≈ $3.5k, а проблема чітко локалізована у 3.14. Перед відкатом перевірити, що в 3.14 немає критичних фіксів (безпека, регуляторні вимоги)',ok:1,r:'Рішення: відкат сьогодні, логи паралельно, фікс у наступній версії.'},
+        {t:'Ні, спершу треба на 100% довести причину',f:'Коли втрати ≈ $3.5k на день і проблема чітко в одній версії, чекати повного доказу дорожче, ніж відкотити.'},
+        {t:'Так, відкочуємо всі останні релізи на всіх платформах',f:'iOS і web стабільні — так зачепиш те, що працює.'}]},
+      {q:'Як підсумуєш для менеджера?',o:[
+        {t:'What: конверсія з 22% до 18%, уся різниця — Android 3.14, успішні депозити −45%. So What: ≈ 400 FTD і ≈ $24k NGR на тиждень; гіпотеза — збій платіжного кроку в релізі. Now What: логи платежів з dev сьогодні, фікс або відкат, моніторинг конверсії по версіях.',ok:1,r:'Кейс закрито ✔'},
+        {t:'What: конверсія впала через Android. So What: це погано. Now What: треба розібратись.',f:'Немає цифр, грошей, гіпотези і конкретних наступних кроків.'},
+        {t:'Детально розповім усі кроки аналізу по черзі',f:'Менеджеру потрібен висновок з цифрами, а не хронологія.'}]}
+     ]},
+    {title:'Конверсія впала без релізів',ck:[[0],[1],[2,3],[2],[3],[2,3]],intro:'Менеджер: «Конверсія з реєстрації до FTD за тиждень впала з 21.6% до 18.2%. Продуктових релізів не було. Що відбувається?»',
+     steps:[
+      {q:'З чого почнеш?',o:[
+        {t:'Уточню визначення, період і чи змінилась кількість реєстрацій',ok:1,r:'FTD за 7 днів / реєстрації. Реєстрацій однаково, ~10 000 на тиждень. Повні вікна.'},
+        {t:'Скажу, що це, мабуть, реліз',f:'В умові вже прозвучало, що релізів не було. Не вгадуй — уточнюй.'},
+        {t:'Запропоную бонус за перший депозит',f:'Рішення до діагностики.'}]},
+      {q:'Далі?',o:[
+        {t:'Перевірю дані: трекінг, тестові акаунти, дублікати, неповні вікна',ok:1,r:'Дані в порядку. Падіння реальне.'},
+        {t:'Одразу розкладу воронку по кроках',f:'Спершу переконайся, що дані правильні.'},
+        {t:'Порівняю з минулим роком',f:'Сезонність — пізніше. Спершу дані.'}]},
+      {q:'Дані в порядку. Що далі?',o:[
+        {t:'Сегменти: гео, канал, платформа — і частка кожного сегмента в трафіку',ok:1,r:'Гео A (Tier-1): конверсія з 25% до 25%, частка реєстрацій з 80% до 60%. Гео B (новий ринок): конверсія з 8% до 8%, частка з 20% до 40%. Платформи й інші канали без змін.'},
+        {t:'Тільки конверсія за гео, без частки трафіку',f:'Конверсії за гео стабільні, і ти не побачиш причину. Важлива ще частка кожного гео в трафіку.'},
+        {t:'Розкладу воронку для всіх гравців разом',f:'У загальній воронці всі кроки трохи нижчі, але чому — не видно. Потрібні сегменти.'}]},
+      {q:'У кожному гео конверсія не змінилась, а загальна впала. Що це?',o:[
+        {t:'Зміна складу трафіку (mix shift): частка гео з низькою конверсією зросла з 20% до 40%',ok:1,r:'Перевірка: 0.8 × 25% + 0.2 × 8% = 21.6%; 0.6 × 25% + 0.4 × 8% = 18.2%. Усе падіння пояснює зміна структури трафіку.'},
+        {t:'Помилка в даних: так не буває',f:'Буває: це парадокс Сімпсона. Загальна метрика — середнє, зважене на частки сегментів.'},
+        {t:'Продукт погіршився в обох гео',f:'Конверсія в кожному гео не змінилась — продукт тут ні до чого.'}]},
+      {q:'Менеджер: «То що, треба лагодити конверсію?»',o:[
+        {t:'Ні, продукт працює як раніше. Треба зрозуміти, чому зріс трафік з гео B (кампанія, афіліат), і чи окупається він: CAC проти NGR на гравця',ok:1,r:'Питання не «як підняти конверсію», а «чи вигідний новий трафік з гео B». Це рішення для маркетингу.'},
+        {t:'Так, запустимо A/B нового онбордингу',f:'Онбординг не зламаний: у кожному гео конверсія та сама.'},
+        {t:'Вимкнемо гео B',f:'Передчасно: низька конверсія не означає збиток. Спершу порахуй окупність.'}]},
+      {q:'Як підсумуєш для менеджера?',o:[
+        {t:'What: конверсія з 21.6% до 18.2%, у кожному гео без змін; частка гео B зросла з 20% до 40%. So What: продукт ні до чого, це зміна складу трафіку. Now What: маркетинг перевіряє кампанію в гео B, ми рахуємо її окупність і показуємо конверсію по гео окремо, щоб це не повторювалось.',ok:1,r:'Кейс закрито ✔'},
+        {t:'Конверсія впала через гео B, бо там погана конверсія',f:'Неточно: конверсія в B не змінилась. Змінилась частка B в трафіку.'},
+        {t:'Конверсія впала, але це шум',f:'3.4 п.п. на 10 000 реєстрацій — не шум. І причина вже знайдена.'}]}
+     ]},
+    {title:'D7 retention просів',ck:[[0],[1],[2,3],[2,3],[3],[2,3],[2,3],[2,3]],intro:'Менеджер: «D7 retention нових гравців упав з 18% до 14%. Розберись».',
+     steps:[
+      {q:'З чого почнеш?',o:[
+        {t:'Уточню: classic чи rolling D7, які когорти порівнюємо і чи в них повні 7 днів',ok:1,r:'Classic D7, тижневі когорти реєстрації. Дві останні когорти — 14%, шість попередніх — ~18%. Порівнюємо лише когорти з повним вікном.'},
+        {t:'Одразу перевірю останній реліз',f:'Може бути, але спершу треба знати, що саме рахуємо і що порівнюємо.'},
+        {t:'Запропоную push-кампанію, щоб повернути гравців',f:'Рішення до діагностики.'}]},
+      {q:'Визначення зрозуміле. Далі?',o:[
+        {t:'Перевірю дані: чи не змінилось визначення активності, трекінг сесій, тестові акаунти',ok:1,r:'Визначення активності і трекінг не змінювались, тестові акаунти виключені. Падіння реальне.'},
+        {t:'Одразу розіб\'ю на сегменти',f:'Спершу переконайся, що падіння не через зміну трекінгу чи визначення активності.'},
+        {t:'Порівняю з DAU',f:'DAU змішує нових і старих гравців і не відповідає на питання про когорти.'}]},
+      {q:'Дані в порядку. Як подивишся на когорти?',o:[
+        {t:'Перевірю, чи просіли тільки нові когорти, чи всі когорти в одну календарну дату',ok:1,r:'Старші когорти в ті самі календарні дні стабільні. Просіли лише дві останні когорти — по всіх тижнях життя. Отже, проблема в першому досвіді або в тому, хто приходить.'},
+        {t:'Порахую середній retention усіх когорт',f:'Усереднення сховає патерн: треба бачити рядки і діагоналі окремо.'},
+        {t:'Подивлюсь лише на D1',f:'D1 — корисно, але спершу визнач, які когорти просіли.'}]},
+      {q:'Просіли лише нові когорти. Далі?',o:[
+        {t:'Розіб\'ю нові когорти за каналом і гео, перевірю частки каналів',ok:1,r:'Канали й гео без змін, їхні частки ті самі. Падіння рівномірне в усіх каналах — це не трафік.'},
+        {t:'Скажу, що трафік став гіршим',f:'Це гіпотеза. Перевір канали і їхні частки, перш ніж це стверджувати.'},
+        {t:'Порахую LTV нових когорт',f:'LTV не покаже, чому вони не повертаються.'}]},
+      {q:'Трафік той самий. Що шукатимеш?',o:[
+        {t:'Що змінилось у першому досвіді нових гравців у дату, з якої почались слабкі когорти',ok:1,r:'Два тижні тому змінили welcome-оффер: welcome-бонус на перший депозит зменшили зі 100% до 50%.'},
+        {t:'Чи не було інцидентів на платформі',f:'Інцидент зачепив би і старші когорти в ту саму дату, а вони стабільні.'},
+        {t:'Опитаю гравців',f:'Корисно згодом, але спершу дешевша перевірка: що змінилось у флоу для нових.'}]},
+      {q:'Як перевіриш, що причина у зміні оффера?',o:[
+        {t:'Порівняю D7 депозиторів і тих, хто не депонував, до і після зміни',ok:1,r:'Депозитори: D7 з 30% до 18%. Без депозиту: D7 ~12% до і після. Частка депозиторів не змінилась. Отже, зменшення вдарило по депозиторах: менший бонусний баланс, тож коротші перші сесії й нижчий D7.'},
+        {t:'Порахую ARPU нових когорт',f:'ARPU не покаже, кого саме втратили.'},
+        {t:'Порівняю iOS і Android',f:'Платформи тут не головне: зміна стосувалась усіх нових гравців.'}]},
+      {q:'Менеджер: «Повертаємо старий оффер усім?»',o:[
+        {t:'Запропоную A/B: 50% нових гравців отримують старий оффер. Головна метрика — D7, guardrail-метрики — NGR на гравця і вартість бонусів. Старий оффер коштував грошей, тож треба порівняти виграш у retention з витратами',ok:1,r:'Тест запущено. Старий оффер повертаємо, лише якщо приріст retention окупає вартість бонусу.'},
+        {t:'Так, одразу повертаємо всім',f:'Новий оффер могли ввести, щоб зекономити на бонусах. Без порівняння з витратами рішення неповне.'},
+        {t:'Ні, D7 не важливий, головне депозити',f:'Retention — це майбутні депозити. Потрібен баланс, і саме його покаже тест.'}]},
+      {q:'Як підсумуєш для менеджера?',o:[
+        {t:'What: D7 нових гравців з 18% до 14%, лише у двох останніх когортах, рівномірно в усіх каналах; у депозиторів D7 з 30% до 18%. So What: збіг зі зменшенням welcome-бонусу (зі 100% до 50%): менший бонусний баланс, тож коротші перші сесії й нижчий D7; частка депозиторів не змінилась. Now What: A/B старого оффера на 50% нових, D7 + NGR на гравця і вартість бонусів, рішення за 2 тижні.',ok:1,r:'Кейс закрито ✔'},
+        {t:'Retention впав через новий оффер, треба його скасувати',f:'Немає цифр, а рішення без урахування вартості бонусів.'},
+        {t:'Retention впав, будемо моніторити',f:'Причину знайдено — потрібна дія, а не лише моніторинг.'}]}
+     ]},
+    {title:'Нова гра social casino: масштабувати?',ck:[[0],[1],[2],[2,3],[3],[2,3],[2,3]],intro:'Менеджер: «Нова слот-гра 2 тижні в soft launch на 5% гравців. Продакт хоче викотити її на всіх. Твоя думка?»',
+     steps:[
+      {q:'З чого почнеш?',o:[
+        {t:'Уточню критерії успіху: які метрики головні і з чим порівнюємо',ok:1,r:'Головні: D1, D7, частка гравців з покупкою, ARPDAU. Порівнюємо з медіаною 6 останніх запусків за ті самі дні життя гравця.'},
+        {t:'Подивлюсь загальний дохід гри',f:'Дохід за 2 тижні на 5% гравців без нормалізації майже нічого не каже.'},
+        {t:'Скажу «так», якщо відгуки гравців хороші',f:'Потрібні критерії успіху в метриках, а відгуки — додатково.'}]},
+      {q:'Критерії є. Далі?',o:[
+        {t:'Перевірю розмір вибірки і повноту вікон: у скількох гравців уже був 7-й день',ok:1,r:'У грі 1 800 гравців, повний D7 — у 1 100. Тих, хто прийшов в останні 6 днів, не враховуємо в D7.'},
+        {t:'Порахую D7 на всіх 1 800',f:'У частини гравців 7-го дня ще не було — D7 буде штучно занижений.'},
+        {t:'Запущу A/B проти старої гри',f:'Зараз питання не «яка гра краща», а чи досягає нова гра бенчмарків.'}]},
+      {q:'Дані зрозумілі. Як оцінюватимеш?',o:[
+        {t:'Порівняю з бенчмарками попередніх запусків за ті самі дні життя',ok:1,r:'D1: 34% проти медіани 32%. D7: 9% проти 13%. Частка гравців з покупкою: 3.2% проти 4.0%. ARPDAU: $0.38 проти $0.45.'},
+        {t:'Порівняю з найуспішнішою грою компанії',f:'Порівняння з рекордом занижує оцінку. Медіана запусків чесніша.'},
+        {t:'Порівняю зі старими гравцями інших ігор',f:'Старі гравці вже пройшли відсів. Порівнювати треба за ті самі дні життя.'}]},
+      {q:'D1 вищий за бенчмарк, а D7 нижчий. Що це означає?',o:[
+        {t:'Гра добре чіпляє на старті, але гравці кидають її між 1-м і 7-м днем. Шукатиму, де саме в грі вони відпадають',ok:1,r:'Серед гравців, які пішли між D1 і D7, 52% зупинилися на рівні 7. У попередніх іграх — ~20%.'},
+        {t:'Різниця 4 п.п. на 1 100 гравцях — шум, ігноруємо',f:'На 1 100 гравцях 95% довірчий інтервал для D7 ≈ ±1.7 п.п., тобто 9% ± 1.7. Медіана 13% далеко за його межами — це не шум.'},
+        {t:'Гра погана, закриваємо',f:'D1 вищий за бенчмарк — у гри є потенціал. Спершу знайди, де вона втрачає гравців.'}]},
+      {q:'Яка гіпотеза?',o:[
+        {t:'На рівні 7 стрибок складності або закінчується контент, і гравці кидають гру',ok:1,r:'Гіпотеза: стрибок складності на рівні 7. Перевірка: час на рівні, кількість спроб, частка гравців, що купують бустери перед рівнем 7.'},
+        {t:'Гравцям не подобається тема гри',f:'Тоді впав би і D1, а він вищий за бенчмарк.'},
+        {t:'Проблема в платіжці',f:'Покупки теж нижчі (3.2% проти 4.0%), але головна втрата — гравці, які не доходять далі рівня 7.'}]},
+      {q:'Менеджер: «То викочуємо на всіх?»',o:[
+        {t:'Поки ні: виправити рівень 7 і ще 2 тижні soft launch з тими самими критеріями. Викочуємо, якщо D7 буде не нижчим за медіану. Якщо викотити слабку версію зараз, частина аудиторії розчарується в грі',ok:1,r:'Рішення: фікс рівня 7, повторний soft launch, критерії зафіксовані наперед.'},
+        {t:'Так, D1 вищий за бенчмарк',f:'D7 і монетизація нижчі за бенчмарк. D1 сам по собі не гарантує успіху.'},
+        {t:'Ні, закриваємо гру',f:'Проблема локальна і виправна, а старт у гри сильний.'}]},
+      {q:'Як підсумуєш для менеджера?',o:[
+        {t:'What: D1 34% (вище медіани 32%), але D7 9% проти 13%, 52% тих, хто пішов між D1 і D7, зупинилися на рівні 7. So What: старт сильний, проблема в одному місці гри. Now What: виправити рівень 7, ще 2 тижні soft launch, викочуємо, якщо D7 не нижчий за медіану.',ok:1,r:'Кейс закрито ✔'},
+        {t:'Гра нормальна, можна викочувати',f:'Немає цифр і не враховано слабкий D7.'},
+        {t:'Потрібно більше даних',f:'Даних достатньо, щоб знайти проблему і запропонувати наступний крок.'}]}
+     ]},
+    {title:'GGR казино впав на 24%',ck:[[0],[1],[2,3],[3],[2],[2,3]],intro:'Менеджер: «GGR минулого тижня на 24% нижчий, ніж зазвичай. Що сталося?»',
+     steps:[
+      {q:'З чого почнеш?',o:[
+        {t:'Уточню: GGR чи NGR, валюта, з чим порівнюємо, вся вертикаль чи окремі ігри',ok:1,r:'Саме GGR, USD, порівняння з середнім за 4 попередні тижні (~$1.0M), усе казино. Цього тижня ~$0.76M.'},
+        {t:'Скажу, що гравці йдуть до конкурентів',f:'Без даних це вгадування.'},
+        {t:'Одразу розіб\'ю GGR за іграми',f:'Можна згодом, але спершу — що саме і з чим порівнюємо.'}]},
+      {q:'Далі?',o:[
+        {t:'Перевірю дані: повнота тижня, конвертація валют, тестові акаунти',ok:1,r:'Тиждень повний, курси підтягнуті правильно, тестові акаунти виключені. Падіння реальне.'},
+        {t:'Одразу розіб\'ю на ігри',f:'Можна, але спершу переконайся, що дані правильні.'},
+        {t:'Подивлюсь retention',f:'Retention не пояснить GGR за тиждень напряму.'}]},
+      {q:'Дані ок. Як розкладеш GGR?',o:[
+        {t:'GGR = активні гравці × ставки на гравця × hold',ok:1,r:'Гравці: −1%. Ставки на гравця: +2%. Hold: з 4.1% до 3.1%.'},
+        {t:'GGR = депозити − виведення',f:'Це не GGR. GGR = ставки − виграші.'},
+        {t:'Розіб\'ю за іграми і подивлюсь, де найбільше впало',f:'Так видно «де», але не «чому». Розклад на множники одразу показує, що саме змінилось.'}]},
+      {q:'Впав тільки hold. Що перевіриш?',o:[
+        {t:'Топ-виграші тижня і внесок кількох хайролерів / джекпотів',ok:1,r:'Один гравець виграв локальний (in-house) must-drop джекпот $250k.'},
+        {t:'Перевірю, чи не змінили RTP слотів',f:'Можливо, але дешевше спершу глянути на великі виграші: це найчастіша причина разового падіння hold.'},
+        {t:'Порівняю ціни на рекламу',f:'Маркетинг вплинув би на гравців, а не на hold.'}]},
+      {q:'Менеджер: «Скільки з падіння пояснює джекпот?»',o:[
+        {t:'Майже все: GGR нижчий на ~$240k, джекпот — $250k. Без нього GGR ≈ $1.0M, hold ≈ 4.1%, як зазвичай',ok:1,r:'Падіння майже повністю пояснює один джекпот. Решта — у межах шуму.'},
+        {t:'Близько 24%, бо GGR впав на 24%',f:'Тут треба порівняти долари: −$240k GGR проти $250k джекпоту.'},
+        {t:'Неможливо сказати без моделі',f:'Достатньо простої арифметики: прибрати джекпот і перерахувати GGR і hold.'}]},
+      {q:'Як підсумуєш для менеджера?',o:[
+        {t:'What: GGR −24% (≈ −$240k), гравці й ставки стабільні, hold з 4.1% до 3.1% через джекпот $250k. So What: це волатильність, не проблема продукту; без джекпоту hold ≈ 4.1%, як зазвичай. Now What: моніторити hold наступні тижні, звітувати GGR з і без джекпотів.',ok:1,r:'Кейс закрито ✔'},
+        {t:'GGR впав, бо гравцям пощастило, нічого робити не треба',f:'Ідея правильна, але без цифр і без того, що моніторити далі.'},
+        {t:'Треба змінити RTP слотів',f:'Реакція на одиничну волатильність — погане рішення.'}]}
+     ]}
+  ];
+  const CASES=i18nData(CASES_UA, EN_TEXT.cases);
+  const CHECK=EN?EN_TEXT.check:['Уточнити визначення / контекст','Перевірити дані або пояснити, як їх перевірити','Назвати конкретну цифру','Назвати наступний крок і навіщо він'];
+  const sel=$('#cSel'); CASES.forEach((c,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=c.title; sel.appendChild(o); });
+  let ci=0, si=0, tried=false, timer=null, miss=[0,0,0,0], spoken=0, firstTry=0, ok1=[];
+  function drawTrack(){ const svg=$('#cSvg'); svg.innerHTML=''; lowpolyBackdrop(svg,800,120); const n=CASES[ci].steps.length; const X=i=>50+i*(700/(n-1));
+    let d='M30 70'; for(let x=30;x<=780;x+=5) d+=` L${x} ${70-14*Math.abs(Math.sin(Math.PI*(x-50)/(700/(n-1))))}`; S('path',{d,fill:'none',stroke:'var(--track)','stroke-width':5},svg);
+    for(let i=0;i<n;i++){ const done=i<si;
+      const fill=done?(ok1[i]?'var(--good)':'var(--s0)'):(i===si?'var(--warn)':'var(--paper)');
+      S('polygon',{points:octa(X(i),68,11),fill,stroke:'var(--ink)'},svg);
+      S('polygon',{points:octa(X(i),68,6.8),fill:'none',stroke:done?'#ffffff':'var(--ink2)','stroke-width':1.6,'stroke-dasharray':'2.6 2.6'},svg);
+      const t=S('text',{x:X(i),y:98,'text-anchor':'middle','font-size':12,fill:'var(--ink)'},svg); t.textContent=i+1; }
+    const cx=X(Math.min(si,n-1)); const g=S('g',{transform:`translate(${cx},50)`},svg);
+    cardPassenger(g,ci%4);
+    S('polygon',{points:'-13,-8 13,-8 16,4 -16,4',fill:si>=n?'var(--good)':'var(--accent)',stroke:'var(--ink)'},g); S('circle',{cx:-8,cy:6,r:3.5,fill:'var(--ink)'},g); S('circle',{cx:8,cy:6,r:3.5,fill:'var(--ink)'},g);
+    const CH=['var(--bad)','var(--ink)','#725098','var(--s3)'];
+    if(!firstTry) S('polygon',{points:octa(786,86,8),fill:'none',stroke:'var(--ink2)','stroke-dasharray':'2 2'},svg);
+    for(let k=0;k<firstTry;k++){ const y=86-k*5; S('polygon',{points:octa(786,y,8),fill:CH[k%4],stroke:'var(--ink)','stroke-width':0.8},svg); S('polygon',{points:octa(786,y,4.8),fill:'none',stroke:'#ffffff','stroke-width':1.2,'stroke-dasharray':'2 2'},svg); }
+    if(si>=n && firstTry){ const t=S('text',{x:786,y:86-(firstTry-1)*5-13,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'var(--ink)'},svg); t.textContent='+'+firstTry; } }
+  function confetti(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const L=S('g',{'aria-hidden':'true'},$('#cSvg')); const C=['var(--bad)','var(--ink)','#725098','var(--s3)','var(--warn)','var(--s1)'];
+    const P=Array.from({length:28},(_,k)=>({x:750,y:40,vx:rnd(-3,1),vy:rnd(-3,-1),r:rnd(0,360),vr:rnd(-12,12),e:S('polygon',{points:k%2?'-3,-2 3,-2 0,3':'0,-3 2.5,0 0,3 -2.5,0',fill:C[k%6]},L)}));
+    const t0=performance.now(); let tp=t0;
+    (function f(t){ const dt=Math.min(3,(t-tp)/16.7); tp=t; const q=Math.min(1,(t-t0)/1400);
+      for(const p of P){ p.vy+=0.12*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt; p.e.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.r.toFixed(0)})`); }
+      L.setAttribute('opacity',(1-q*q).toFixed(2)); if(q<1) requestAnimationFrame(f); else L.remove(); })(t0); }
+  function summary(){ const n=CASES[ci].steps.length;
+    let h=tr('<b>Кейс пройдено.</b> Фішок: '+firstTry+' з '+n+'. Зелена фішка: крок з першої спроби, сіра: після помилки.','<b>Case complete.</b> Chips: '+firstTry+' of '+n+'. Green chip: first try, grey: after a mistake.');
+    if(spoken){ const worst=miss.map((m,i)=>({m,i})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m);
+      h+='<br><br><b>'+tr('Самоперевірка','Self-check')+'</b> ('+spoken+tr(' відповідей уголос',' spoken answers')+'): '+(worst.length? tr('найчастіше пропущено — ','most often missed — ')+worst.map(x=>'«'+CHECK[x.i]+'» ×'+x.m).join(', ')+'.' : tr('усі пункти чеклиста закрито. Сильно!','every checklist item covered. Strong!')); }
+    h+='<br><br>'+tr('Спробуй інший кейс або пройди цей ще раз.','Try another case or replay this one.'); return h; }
+  function options(){ const st=CASES[ci].steps[si]; const o=$('#cOpts'); o.innerHTML='';
+    shuffle(st.o).forEach(op=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=op.t;
+      b.onclick=()=>{ if(op.ok){ b.classList.add('right'); o.querySelectorAll('button').forEach(x=>x.disabled=true); ok1[si]=!tried; if(!tried){ firstTry++; award('case'+ci+'-'+si,2); } answered('case','case'+ci+'-'+si);
+          const div=document.createElement('div'); div.innerHTML='<b>'+tr('Крок ','Step ')+(si+1)+':</b> '+op.r; $('#cLog').appendChild(div);
+          showFb($('#cFb'),'ok','<b>'+TX.yes+'</b> '+op.r+'<br><br><button class="btn y" id="cNext">'+TX.next+'</button>'); $('#cNext').onclick=()=>{ si++; show(); }; }
+        else { tried=true; b.classList.add('wrong'); b.disabled=true; showFb($('#cFb'),'no','<b>'+TX.notQuite+'</b> '+op.f); } };
+      o.appendChild(b); }); }
+  function checklist(){ clearInterval(timer); const sp=$('#cSpeak');
+    const need=CASES[ci].ck[si];
+    sp.innerHTML='<div class="card" style="background:var(--warn-bg)"><b>'+tr('Самоперевірка: що з цього прозвучало у твоїй відповіді?','Self-check: which of these were in your answer?')+'</b>'+need.map(i=>`<label style="display:block;margin-top:6px"><input type="checkbox" data-ck="${i}"> ${CHECK[i]}</label>`).join('')+
+      '<p class="muted">'+tr('Тут показано лише те, що важливо саме на цьому кроці. Познач чесно.','Only what matters at this step is shown. Be honest.')+'</p><button class="btn" id="cShow">'+tr('Показати варіанти','Show options')+'</button></div>';
+    $('#cShow').onclick=()=>{ spoken++; sp.querySelectorAll('[data-ck]').forEach(x=>{ if(!x.checked) miss[+x.dataset.ck]++; }); sp.innerHTML=''; options(); }; }
+  function speak(){ let left=+$('#cTime').value; const sp=$('#cSpeak');
+    sp.innerHTML='<div class="card" style="background:var(--info-bg)"><b>'+tr('Відповідай уголос, як на співбесіді з менеджером.','Answer out loud, as in an interview with the manager.')+'</b> <span class="pill" id="cClock">⏱ '+left+tr(' с',' s')+'</span><div class="controls"><button class="btn" id="cDone">'+tr('Готово, відповідь є','Done, answered')+'</button></div></div>';
+    clearInterval(timer); timer=setInterval(()=>{ left--; const c=$('#cClock'); if(c) c.textContent='⏱ '+left+tr(' с',' s'); if(left<=0) checklist(); },1000);
+    $('#cDone').onclick=checklist; }
+  function show(){ const c=CASES[ci]; clearInterval(timer); drawTrack(); $('#cTitle').textContent=c.title; $('#cFb').className='fb'; $('#cOpts').innerHTML=''; $('#cSpeak').innerHTML='';
+    if(si>=c.steps.length){ $('#cQ').innerHTML=summary(); confetti(); return; }
+    const st=c.steps[si]; tried=false; $('#cQ').innerHTML=(si===0?'<i>'+c.intro+'</i><br><br>':'')+'<b>'+tr('Крок ','Step ')+(si+1)+tr(' з ',' of ')+c.steps.length+'.</b> '+st.q;
+    if($('#cMode').checked) speak(); else options(); }
+  function reset(){ si=0; miss=[0,0,0,0]; spoken=0; firstTry=0; ok1=[]; $('#cLog').innerHTML=''; show(); }
+  sel.onchange=()=>{ ci=+sel.value; reset(); }; $('#cReset').onclick=reset; $('#cMode').onchange=()=>{ if(si<CASES[ci].steps.length) show(); }; reset();
+})();
+</script>
+</body>
+</html>
