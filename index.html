@@ -13,6 +13,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
 <style>
 @font-face{font-family:"Nunito";src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
 :root{
@@ -317,7 +319,7 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
     </div>
     <div class="stats" id="sOut"></div>
     <div class="controls">
-      <label class="muted"><span data-i18n="s.have">Гравців на групу є</span> <input type="number" id="sN" value="2000" min="10" step="10" style="width:100px"></label>
+      <label class="muted"><span data-i18n="s.have">Гравців на групу:</span> <input type="number" id="sN" value="2000" min="10" step="10" style="width:100px"></label>
     </div>
     <div class="stats" id="sOut2"></div>
     <svg id="sSvg" viewBox="0 0 800 90" role="img" aria-label="Скільки гравців є і скільки треба" data-aria-en="Players available vs needed" style="width:100%;height:auto"></svg>
@@ -420,7 +422,7 @@ static:{
   's.h2':'Ride 5. Small sample',
   's.lead':'Before launching a test, work out what you can detect at all with the traffic you have.',
   's.calc':'Calculator (α = 0.05, power = 0.8, per group)',
-  's.base':'Baseline, %','s.want':'Want to detect +, pp','s.have':'Players per group available',
+  's.base':'Baseline, %','s.want':'Want to detect +, pp','s.have':'Players per group:',
   's.lehr':'Lehr\'s rule: n ≈ 16 × p(1−p) / δ². It\'s an approximation: with a baseline from ~10% it is 1–3% off the exact formula, but with a low baseline (2–4%, like the share of payers) it underestimates the sample by 9–18%. That\'s why the exact formula is shown next to it.',
   's.bp':'Best practices for a small sample',
   's.bpbody':'<p><b>Before the start:</b> compute the MDE from available traffic and agree with the stakeholder whether such an effect is worth looking for. Fix the primary metric, duration and decision rule. Use a sensitive metric (D1, D3) instead of revenue; the share of first purchases as a secondary one. 50/50 split, all available traffic, two groups.</p><p><b>During the test:</b> don\'t stop as soon as p &lt; 0.05. If you must look along the way — a sequential test or a Bayesian approach with a threshold set in advance. Full weeks. Check SRM.</p><p><b>Analysis:</b> reduce noise (CUPED if players have pre-test history; cap "whale" outliers — and say so). Show the confidence interval. "Not significant" ≠ "no effect". Don\'t slice a small sample into segments. Segments are hypotheses for the next test.</p><p><b>If A/B is impossible:</b> compare with benchmarks of previous launches (D1/D7, share of first purchases, ARPDAU) or use a holdout group / difference-in-differences.</p>',
@@ -1279,7 +1281,7 @@ function lowpolyBackdrop(svg,w,h){
     if(!(p>0&&p<1&&d>0&&p+d<1&&n>0)){ $('#sOut').innerHTML=stat(tr('Помилка','Error'),tr('перевір значення','check the values')); return; }
     const lehr=16*p*(1-p)/(d*d), ex=exact(p,p+d); const mde=Math.sqrt(16*p*(1-p)/n);
     $('#sOut').innerHTML=stat(tr('Правило Лера','Lehr\'s rule'),fmt(lehr),tr('гравців на групу','players per group'))+stat(tr('Точна формула','Exact formula'),fmt(ex),tr('гравців на групу','players per group'))+stat(tr('Разом на тест','Total for the test'),fmt(ex*2),tr('2 групи','2 groups'));
-    $('#sOut2').innerHTML=stat(tr('Мінімальний помітний ефект','Minimum detectable effect'),(mde*100).toFixed(1)+' '+TX.pp,tr('з '+fmt(n)+' на групу (за Лером)','with '+fmt(n)+' per group (Lehr)'))+stat(tr('Тобто','I.e.'),tr('з ','from ')+pct(p,0)+tr(' до ',' to ')+pct(Math.min(1,p+mde),1));
+    $('#sOut2').innerHTML=stat(tr('Мінімальний помітний ефект','Minimum detectable effect'),(mde*100).toFixed(1)+' '+TX.pp,tr('з '+fmt(n)+' на групу (за Лером)','with '+fmt(n)+' per group (Lehr)'))+stat(tr('Тобто','I.e.'),tr('з ','from ')+pct(p,0)+tr(' до ',' to ')+pct(Math.min(1,p+mde),1));
     const svg=$('#sSvg'); svg.innerHTML=''; const max=Math.max(ex,n)*1.05; const W=740;
     [[tr('Є','Have'),n,'var(--s1)',10],[tr('Треба','Need'),ex,'var(--accent)',50]].forEach(([lab,v,c,y])=>{ const w=Math.max(4,W*v/max);
       S('polygon',{points:`50,${y} ${50+w},${y} ${50+w-8},${y+28} 50,${y+28}`,fill:c},svg);
