@@ -56,12 +56,16 @@ details.card summary{cursor:pointer;font-weight:700}
 select,input[type=number]{font:inherit;padding:7px;border-radius:8px;border:2px solid var(--ink);background:#fff}
 input[type=range]{accent-color:var(--accent)}
 .stage svg{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(var(--sky2),var(--card))}
-.stats{display:flex;flex-wrap:wrap;row-gap:8px;margin-top:8px}
-.stat{flex:1 1 120px;padding:0 12px;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0}
+.stats{display:flex;flex-wrap:wrap;row-gap:8px;margin-top:8px;overflow:hidden}
+/* divider only between tiles of one row: every tile has a left border shifted 1px out; the first tile of each row puts it outside the box, where overflow hides it */
+.stat{flex:1 1 120px;padding:0 12px;border-left:1px solid var(--line);margin-left:-1px}
 .stat small:first-child{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
 .stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;color:var(--ink)}
-.stat small{color:var(--ink2)}
+.stat small{color:var(--ink2);line-height:1.35}
+.stat .nw{white-space:nowrap}
+#aStats .stat{flex-basis:190px}
+#aStats .stat b{white-space:nowrap}
+@media (max-width:480px){ #aStats .stat{flex-basis:140px;padding:0 10px} #aStats .stat b{font-size:17px} }
 .opts{display:grid;gap:8px;margin-top:8px}
 .opt{text-align:left;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
 .opt:hover{background:var(--warn-bg)}
@@ -160,13 +164,13 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
   </div>
   <div class="card hidden" id="fQuiz">
     <h3 data-i18n="f.qh">Загадка: що сталося з воронкою?</h3>
-    <p class="muted" id="fQuizHint" data-i18n="f.qhint">Зачекай, поки зареєструється хоча б 60 гравців, і порівняй кроки з нормою.</p>
+    <p class="muted" id="fQuizHint" data-i18n="f.qhint">Зачекай, поки зареєструється хоча б 200 гравців, і порівняй кроки з нормою.</p>
     <div class="opts" id="fOpts"></div>
     <div class="fb" id="fFb"></div>
   </div>
   <div class="card hidden" id="fNext">
     <h3 data-i18n="next">Що далі?</h3>
-    <p class="muted" id="fNextHint" data-i18n="f.nhint">Сценарій відомий — тепер питання, що з ним робити. Запусти воронку й набери хоча б 60 реєстрацій.</p>
+    <p class="muted" id="fNextHint" data-i18n="f.nhint">Сценарій відомий — тепер питання, що з ним робити. Запусти воронку й набери хоча б 200 реєстрацій.</p>
     <div id="fNextQ"></div>
   </div>
 </section>
@@ -177,11 +181,11 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
   <p class="lead" data-i18n="r.lead">Рядок — когорта (тиждень реєстрації), стовпець — тиждень життя гравця. Тиснеш «Старт», і календар іде вперед, а клітинки заповнюються. Головне питання: просіли рядки (нові когорти) чи діагональ (одна календарна дата для всіх)?</p>
   <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
     <div data-i18n="r.comp">
-    <p><b>Retention Dn</b> = активні в день N / розмір когорти. Classic — рівно в день N, rolling — у будь-який із днів 1–N. Кажи, який саме рахуєш.</p>
+    <p><b>Retention Dn</b> = активні в день N / розмір когорти. Classic — рівно в день N, rolling — у день N або будь-коли пізніше. «Хоча б раз у дні 1–N» — це інша метрика, return retention. Кажи, який саме рахуєш.</p>
     <ul>
       <li><b>Просіли тільки нові когорти</b> (нижні рядки): залучення або онбординг: новий канал, гірший трафік, змінений перший досвід.</li>
       <li><b>Просіли всі когорти в одну календарну дату</b> (діагональ): подія в продукті: реліз, інцидент, змінені бонусні правила.</li>
-      <li>Неповні когорти не порівнюй: для D7 потрібні 7 повних днів.</li>
+      <li>Неповні когорти не порівнюй: для classic D7 має повністю закінчитись 7-й день після реєстрації (reg_date ≤ сьогодні − 8).</li>
     </ul>
     </div>
   </details>
@@ -221,7 +225,7 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
   <details class="card"><summary data-i18n="comp">Компетенція: що треба знати</summary>
     <div data-i18n="g.comp">
     <p><b>GGR</b> = ставки − виграші. <b>Hold</b> = GGR / ставки = 1 − RTP. Слот з RTP 96% має теоретичний hold 4%.</p>
-    <p>Фактичний hold на короткій дистанції «гуляє»: джекпот або великий виграш хайролера може опустити його до 1% чи нижче нуля. Зазвичай за кілька тижнів він повертається до теоретичного.</p>
+    <p>Фактичний hold на короткій дистанції «гуляє»: джекпот або великий виграш хайролера може опустити його до 1% чи нижче нуля. Зазвичай за кілька тижнів він повертається до теоретичного. Нюанс обліку: якщо приріст джекпоту (частка кожної ставки) резервується під час гри, як за US GAAP, виплата знімається з резерву й по GGR тижня майже не б'є. Тоді причину падіння hold шукай у великих виграшах.</p>
     <p><b>NGR</b> = GGR − бонуси − податки/збори (формула різна в кожній компанії, перепитуй).</p>
     </div>
   </details>
@@ -264,7 +268,7 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
     <ol>
       <li><b>Гіпотеза й одна головна метрика</b> + guardrail-метрики (NGR, виведення коштів).</li>
       <li><b>Рандомізація по гравцю.</b> Розмір вибірки заздалегідь: baseline, MDE, α = 0.05, power = 0.8. Тривалість — повні тижні.</li>
-      <li><b>Спершу SRM:</b> chi-square тест порівнює реальний розподіл з планом 50/50. Якщо p &lt; 0.01, розподіл зламаний і результатам не віримо.</li>
+      <li><b>Спершу SRM:</b> chi-square тест порівнює реальний розподіл з планом 50/50. Якщо p &lt; 0.001 (поріг строгий, щоб не було хибних тривог від частих перевірок), розподіл зламаний і результатам не віримо.</li>
       <li><b>Тест і рішення:</b> конверсія: z-test для пропорцій; дохід: Welch t-test або bootstrap. Lift з довірчим інтервалом.</li>
     </ol>
     <p><b>Підглядання:</b> якщо щодня дивитись на p-value і зупинятись, щойно p &lt; 0.05, частка хибних «перемог» стає значно вищою за 5%.</p>
@@ -277,7 +281,7 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
       <label class="muted"><input type="checkbox" id="aSrm"> <span data-i18n="a.srm">SRM-баг</span></label>
       <button class="btn y" id="aMystery" data-i18n="mystery">🎲 Загадка</button>
     </div>
-    <p class="muted" data-i18n="a.plan">Baseline 10%, ~500 гравців на групу на день. Щоб помітити +1 п.п., треба ≈ 14 750 на групу, тож <b>план: 30 днів</b>.</p>
+    <p class="muted" data-i18n="a.plan">Baseline 10%, ~530 гравців на групу на день. Щоб помітити +1 п.п., треба ≈ 14 750 на групу, тож <b>план: 28 днів (4 повні тижні)</b>.</p>
     <div class="stage"><svg id="aSvg" viewBox="0 0 800 260" role="img" aria-label="p-value по днях" data-aria-en="p-value by day"></svg></div>
     <div class="controls">
       <button class="btn" id="aPlay">▶ Старт</button>
@@ -285,6 +289,7 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
       <button class="btn alt" id="aReset" data-i18n="reset">↺ Скинути</button>
     </div>
     <div class="stats" id="aStats"></div>
+    <p class="muted hidden" id="aPlanNote"></p>
     <h3 style="margin-top:12px" data-i18n="a.dec">Твоє рішення</h3>
     <div class="controls">
       <button class="btn" data-dec="ship" data-i18n="a.ship">Впроваджую B</button>
@@ -316,11 +321,11 @@ footer [data-i18n="foot"]{display:inline-flex;flex-wrap:wrap;justify-content:cen
     </div>
     <div class="stats" id="sOut2"></div>
     <svg id="sSvg" viewBox="0 0 800 90" role="img" aria-label="Скільки гравців є і скільки треба" data-aria-en="Players available vs needed" style="width:100%;height:auto"></svg>
-    <p class="muted" data-i18n="s.lehr">Правило Лера: n ≈ 16 × p(1−p) / δ². Це наближення: розбіжність з точною формулою до кількох відсотків.</p>
+    <p class="muted" data-i18n="s.lehr">Правило Лера: n ≈ 16 × p(1−p) / δ². Це наближення: при baseline від ~10% розбіжність з точною формулою 1–3%, але при низькому baseline (2–4%, як частка платників) правило недооцінює вибірку на 9–18%. Тому поруч — точна формула.</p>
   </div>
   <details class="card"><summary data-i18n="s.bp">Best practices для малої вибірки</summary>
     <div data-i18n="s.bpbody">
-    <p><b>До старту:</b> порахуй MDE з наявного трафіку й узгодь із замовником, чи такий ефект варто шукати. Зафіксуй головну метрику, тривалість і правило рішення. Бери чутливу метрику (D1, частка перших покупок) замість доходу. Розподіл 50/50, весь доступний трафік, дві групи.</p>
+    <p><b>До старту:</b> порахуй MDE з наявного трафіку й узгодь із замовником, чи такий ефект варто шукати. Зафіксуй головну метрику, тривалість і правило рішення. Бери чутливу метрику (D1, D3) замість доходу; частку перших покупок — як вторинну. Розподіл 50/50, весь доступний трафік, дві групи.</p>
     <p><b>Під час тесту:</b> не зупиняй, щойно p &lt; 0.05. Якщо треба дивитись по ходу — sequential test або байєсівський підхід з порогом, заданим наперед. Повні тижні. Перевір SRM.</p>
     <p><b>Аналіз:</b> зменш шум (CUPED, якщо в гравців є історія до тесту; обмеження викидів «китів» — і напиши про це). Показуй довірчий інтервал. «Не значуще» ≠ «ефекту немає». Не нарізай малу вибірку на сегменти. Сегменти — гіпотези для наступного тесту.</p>
     <p><b>Якщо A/B неможливий:</b> порівняй з бенчмарками попередніх запусків (D1/D7, частка перших покупок, ARPDAU) або holdout-група / difference-in-differences.</p>
@@ -389,36 +394,36 @@ static:{
   'f.o.normal':'Normal','f.o.psp':'PSP down','f.o.kyc':'KYC broken','f.o.traffic':'Worse traffic',
   'f.norm':'Normal for comparison: KYC 70%; deposit attempt 55% of KYC; FTD 80% of attempts.',
   'f.qh':'Riddle: what happened to the funnel?',
-  'f.qhint':'Wait until at least 60 players register and compare the steps with normal.',
-  'f.nhint':'The scenario is known — now the question is what to do about it. Run the funnel and get at least 60 registrations.',
+  'f.qhint':'Wait until at least 200 players register and compare the steps with normal.',
+  'f.nhint':'The scenario is known — now the question is what to do about it. Run the funnel and get at least 200 registrations.',
   'r.h2':'Ride 2. Retention cohorts',
   'r.lead':'A row is a cohort (registration week), a column is the player\'s week of life. Press "Start" and the calendar moves forward as cells fill in. The key question: did rows drop (new cohorts) or a diagonal (one calendar date for everyone)?',
-  'r.comp':'<p><b>Retention Dn</b> = active on day N / cohort size. Classic — exactly on day N, rolling — on any of days 1–N. Say which one you use.</p><ul><li><b>Only new cohorts dropped</b> (bottom rows): acquisition or onboarding: new channel, worse traffic, changed first experience.</li><li><b>All cohorts dropped on one calendar date</b> (diagonal): a product event: release, incident, changed bonus rules.</li><li>Don\'t compare incomplete cohorts: D7 needs 7 full days.</li></ul>',
+  'r.comp':'<p><b>Retention Dn</b> = active on day N / cohort size. Classic — exactly on day N, rolling — on day N or any later day. "At least once on days 1–N" is a different metric, return retention. Say which one you use.</p><ul><li><b>Only new cohorts dropped</b> (bottom rows): acquisition or onboarding: new channel, worse traffic, changed first experience.</li><li><b>All cohorts dropped on one calendar date</b> (diagonal): a product event: release, incident, changed bonus rules.</li><li>Don\'t compare incomplete cohorts: for classic D7 the 7th day after registration must be fully over (reg_date ≤ today − 8).</li></ul>',
   'r.o.new':'New cohorts dropped','r.o.event':'Event on one date',
   'r.qh':'Riddle: what is going on with retention?',
   'r.qhint':'Move the calendar to at least week 11, then answer.',
   'r.nhint':'The scenario is known — now the question is what to do about it. Move the calendar to at least week 11.',
   'g.h2':'Ride 3. GGR = players × bets per player × hold',
   'g.lead':'GGR dropped. Break it into three factors and find which one fell. If only hold — it\'s volatility, not a product problem.',
-  'g.comp':'<p><b>GGR</b> = bets − wins. <b>Hold</b> = GGR / bets = 1 − RTP. A slot with 96% RTP has a theoretical hold of 4%.</p><p>Actual hold "wanders" over short periods: a jackpot or a high roller\'s big win can push it to 1% or below zero. It usually returns to the theoretical value within a few weeks.</p><p><b>NGR</b> = GGR − bonuses − taxes/levies (the formula differs between companies, always ask).</p>',
+  'g.comp':'<p><b>GGR</b> = bets − wins. <b>Hold</b> = GGR / bets = 1 − RTP. A slot with 96% RTP has a theoretical hold of 4%.</p><p>Actual hold "wanders" over short periods: a jackpot or a high roller\'s big win can push it to 1% or below zero. It usually returns to the theoretical value within a few weeks. Accounting nuance: if the jackpot increment (a share of every bet) is reserved during play, as under US GAAP, the payout comes out of the reserve and barely hits the week\'s GGR. Then look for the cause of the hold drop in big wins.</p><p><b>NGR</b> = GGR − bonuses − taxes/levies (the formula differs between companies, always ask).</p>',
   'g.o.players':'Fewer players','g.o.bets':'Smaller bets','g.o.hold':'Jackpot (hold)',
   'g.qh':'Riddle: why did GGR drop?',
   'g.qhint':'Get to at least week 7, then answer.',
   'g.nhint':'The scenario is known — now the question is what to do about it. Get to at least week 7.',
   'a.h2':'Ride 4. A/B test: peeking and SRM',
   'a.lead':'Every day players join groups A and B. You see the p-value daily, but the decision should be made only on the planned day. Watch how often the p-value dips below 0.05 even with no effect at all.',
-  'a.comp':'<ol><li><b>Hypothesis and one primary metric</b> + guardrail metrics (NGR, withdrawals).</li><li><b>Randomise by player.</b> Sample size up front: baseline, MDE, α = 0.05, power = 0.8. Duration — full weeks.</li><li><b>SRM first:</b> a chi-square test compares the actual split with the 50/50 plan. If p &lt; 0.01, the split is broken and we don\'t trust the results.</li><li><b>Test and decision:</b> conversion: z-test for proportions; revenue: Welch t-test or bootstrap. Lift with a confidence interval.</li></ol><p><b>Peeking:</b> if you check the p-value daily and stop as soon as p &lt; 0.05, the share of false "wins" becomes much higher than 5%.</p>',
+  'a.comp':'<ol><li><b>Hypothesis and one primary metric</b> + guardrail metrics (NGR, withdrawals).</li><li><b>Randomise by player.</b> Sample size up front: baseline, MDE, α = 0.05, power = 0.8. Duration — full weeks.</li><li><b>SRM first:</b> a chi-square test compares the actual split with the 50/50 plan. If p &lt; 0.001 (a strict threshold, so frequent checks don\'t raise false alarms), the split is broken and we don\'t trust the results.</li><li><b>Test and decision:</b> conversion: z-test for proportions; revenue: Welch t-test or bootstrap. Lift with a confidence interval.</li></ol><p><b>Peeking:</b> if you check the p-value daily and stop as soon as p &lt; 0.05, the share of false "wins" becomes much higher than 5%.</p>',
   'a.eff':'True effect of B','a.o1':'+1 pp','a.o2':'+2 pp','a.srm':'SRM bug',
-  'a.plan':'Baseline 10%, ~500 players per group per day. To detect +1 pp you need ≈ 14,750 per group, so <b>plan: 30 days</b>.',
+  'a.plan':'Baseline 10%, ~530 players per group per day. To detect +1 pp you need ≈ 14,750 per group, so <b>plan: 28 days (4 full weeks)</b>.',
   'a.step':'Day +1','a.dec':'Your decision','a.ship':'Ship B','a.noship':'Don\'t ship','a.stop':'Stop: SRM bug',
   'a.nhint':'Make a decision in the test — and a "what next" question will appear.',
   's.h2':'Ride 5. Small sample',
   's.lead':'Before launching a test, work out what you can detect at all with the traffic you have.',
   's.calc':'Calculator (α = 0.05, power = 0.8, per group)',
   's.base':'Baseline, %','s.want':'Want to detect +, pp','s.have':'Players per group available',
-  's.lehr':'Lehr\'s rule: n ≈ 16 × p(1−p) / δ². It\'s an approximation: up to a few percent off the exact formula.',
+  's.lehr':'Lehr\'s rule: n ≈ 16 × p(1−p) / δ². It\'s an approximation: with a baseline from ~10% it is 1–3% off the exact formula, but with a low baseline (2–4%, like the share of payers) it underestimates the sample by 9–18%. That\'s why the exact formula is shown next to it.',
   's.bp':'Best practices for a small sample',
-  's.bpbody':'<p><b>Before the start:</b> compute the MDE from available traffic and agree with the stakeholder whether such an effect is worth looking for. Fix the primary metric, duration and decision rule. Use a sensitive metric (D1, share of first purchases) instead of revenue. 50/50 split, all available traffic, two groups.</p><p><b>During the test:</b> don\'t stop as soon as p &lt; 0.05. If you must look along the way — a sequential test or a Bayesian approach with a threshold set in advance. Full weeks. Check SRM.</p><p><b>Analysis:</b> reduce noise (CUPED if players have pre-test history; cap "whale" outliers — and say so). Show the confidence interval. "Not significant" ≠ "no effect". Don\'t slice a small sample into segments. Segments are hypotheses for the next test.</p><p><b>If A/B is impossible:</b> compare with benchmarks of previous launches (D1/D7, share of first purchases, ARPDAU) or use a holdout group / difference-in-differences.</p>',
+  's.bpbody':'<p><b>Before the start:</b> compute the MDE from available traffic and agree with the stakeholder whether such an effect is worth looking for. Fix the primary metric, duration and decision rule. Use a sensitive metric (D1, D3) instead of revenue; the share of first purchases as a secondary one. 50/50 split, all available traffic, two groups.</p><p><b>During the test:</b> don\'t stop as soon as p &lt; 0.05. If you must look along the way — a sequential test or a Bayesian approach with a threshold set in advance. Full weeks. Check SRM.</p><p><b>Analysis:</b> reduce noise (CUPED if players have pre-test history; cap "whale" outliers — and say so). Show the confidence interval. "Not significant" ≠ "no effect". Don\'t slice a small sample into segments. Segments are hypotheses for the next test.</p><p><b>If A/B is impossible:</b> compare with benchmarks of previous launches (D1/D7, share of first purchases, ARPDAU) or use a holdout group / difference-in-differences.</p>',
   's.qs':'Questions',
   'c.h2':'Ride 6. A case from the manager',
   'c.lead':'The manager brings a metric drop. In interview mode you first answer out loud while the timer runs, then check yourself against a checklist, and only then see the options. The right step unlocks new data. Flow: clarify, data, segments, when, funnel, hypothesis, money, What / So What / Now What.',
@@ -483,7 +488,7 @@ fu:{
       o:['The product is stable; GGR fell due to fewer new players. Calculate whether the cut channel paid back (CAC vs NGR)','Lower hold to retain players','Urgently fix the product','It\'s volatility, do nothing'],
       e:'The cause is outside the product. The question is whether to restore the budget, and channel payback answers it.'}],
     bets:[{q:'Same number of players, but bets per player are ~70. How do you break it down further?',
-      o:['Bets per player = sessions per player × bets per session; VIP and the rest separately','GGR = deposits − withdrawals','Look only at hold','Split players by registration date'],
+      o:['Bets per player = sessions per player × spins per session × average bet; VIP and the rest separately','GGR = deposits − withdrawals','Look only at hold','Split players by registration date'],
       e:'This shows what changed — how often people play or how much they bet — and for whom.'},
      {q:'VIPs make half of all bets and after a new bet limit they bet 60% less. What next?',
       o:['That explains the whole drop (0.5 × 60% = 30%). Together with compliance and the VIP team, assess whether the limit can be changed','Remove all limits','Ignore VIPs — there are few of them','Give a bonus to all players'],
@@ -491,7 +496,7 @@ fu:{
     hold:[{q:'The jackpot explains the drop. How do you report GGR so this doesn\'t scare everyone every week?',
       o:['Show GGR with and without jackpots, and hold next to the theoretical value','Remove jackpots from the game','Don\'t show GGR to the manager','Report only the number of players'],
       e:'This shows both the real money and the product\'s "health" without volatility.'},
-     {q:'Hold dropped in week 7 and recovered in week 8. What do you do with the product?',
+     {q:'Hold dipped in weeks 6–7 and recovered in week 8. What do you do with the product?',
       o:['Change nothing, monitor hold over the next weeks','Lower RTP','Switch off the jackpot slot','Launch a bonus campaign'],
       e:'Reacting to one-off volatility with product changes is a bad decision.'}]
   },
@@ -509,13 +514,13 @@ fu:{
 },
 sample:[
   {q:'D1 retention is 30%, you have 2,000 players per group. What is the smallest effect the test can actually detect (α 0.05, power 0.8)?',o:['≈ 4 pp (from 30% to 34%)','≈ 1 pp','≈ 0.5 pp','≈ 15 pp'],e:'√(16 × 0.3 × 0.7 / 2000) ≈ 0.041, i.e. ≈ 4 pp. The test won\'t see smaller improvements.',w:'Compute δ = √(16 × p(1−p) / n).'},
-  {q:'A new social casino game with few test players. Which primary metric will be the most sensitive?',o:['D1 retention or share of first purchases','Revenue per player','180-day LTV','Operator NGR'],e:'Binary metrics with a high baseline have less noise. Revenue per player is noisy because of "whales", and 180-day LTV simply doesn\'t exist yet.'},
+  {q:'A new social casino game with few test players. Which primary metric will be the most sensitive?',o:['D1 retention','Revenue per player','180-day LTV','Operator NGR'],e:'D1 is a binary metric with a high baseline (~30%): the least noise and the smallest required sample. Use the share of first purchases as a secondary metric: with a 3–4% baseline it needs far more players. Revenue per player is noisy because of "whales", and 180-day LTV simply doesn\'t exist yet.'},
   {q:'The test is over: p = 0.21. How do you phrase the conclusion correctly?',o:['The test did not detect an effect; we can\'t rule out an effect smaller than the MDE — look at the confidence interval','There is no effect, B doesn\'t work','B is worse than A','Keep the test running until p < 0.05'],e:'"Not significant" ≠ "no effect". And running until p < 0.05 is peeking.'},
   {q:'A/B is impossible: too few players, and the game must be assessed in 2 weeks. What do you do?',o:['Compare D1/D7, share of first purchases and ARPDAU with benchmarks of previous launches','Run an A/B on 200 players and look at the p-value','Judge only by first-day revenue','Slice players into segments and look for where it worked'],e:'For a game launch, comparing with previous launches on the same days of player life often gives more than a weak A/B.'},
   {q:'Which of these is a best practice specifically BEFORE the test starts?',o:['Fix the metric, duration and decision rule','Check the p-value daily','Add as many groups as possible','Choose segments after the results'],e:'The design is fixed in advance, otherwise the result is easy to "fit".'}
 ],
 form:[
-  {q:'Retention D7 (classic) is…',o:['the share of the cohort active exactly on day 7 after registration','the share of the cohort active at least once on days 1–7','active in 7 days / all registered ever','DAU / MAU'],e:'Classic — exactly day N. Rolling — any of days 1–N. Say which one you use.'},
+  {q:'Retention D7 (classic) is…',o:['the share of the cohort active exactly on day 7 after registration','the share of the cohort active at least once on days 1–7','active in 7 days / all registered ever','DAU / MAU'],e:'Classic — exactly day N. Rolling — day N or any later day. "At least once on days 1–N" is return retention. Say which one you use.'},
   {q:'FTD conversion is…',o:['FTD / registrations within a chosen window (e.g. 7 days)','deposits / site visitors','FTD / all deposits','returning players / FTD'],e:'Clarify the window and the denominator.'},
   {q:'ARPU is…',o:['revenue / active users','revenue / payers','revenue / all-time registrations','LTV / CAC'],e:'ARPPU is revenue / payers.'},
   {q:'How are ARPU and ARPPU related?',o:['ARPU = share of payers × ARPPU','ARPU = ARPPU − share of payers','ARPU = ARPPU / LTV','ARPPU = ARPU × churn'],e:'So ARPU can fall because of payer conversion or because of a smaller ticket.'},
@@ -529,7 +534,7 @@ form:[
   {q:'SRM is…',o:['a mismatch between the actual and planned group split (chi-square check)','the minimum detectable effect','retention measurement error','a correction for multiple comparisons'],e:'Sample Ratio Mismatch. If there is SRM, we don\'t trust the test results.'}
 ],
 sql:[
-  {q:'Today is 2026-03-10. The query returns 0.25. Which fix gives an honest 7-day FTD conversion?',o:['Add reg_date &lt; CURRENT_DATE - 7: the 7-day window of C and D hasn\'t closed yet','Replace reg_date + 7 with reg_date + INTERVAL \'7 days\': date + 7 doesn\'t add days','Wrap ftd_date in COALESCE(ftd_date, CURRENT_DATE): FILTER ignores NULLs','Replace &lt;= with &lt;: the condition includes day 8 and lowers conversion'],e:'After the fix only A and B remain, so 0.50. In PostgreSQL <code>date + 7</code> is exactly +7 days. COALESCE would give today\'s date to everyone who hasn\'t deposited: C and D (window still open) would become "FTD", B would not (2026-03-10 is after 2026-03-09), giving 0.75.',w:'Count how many days have passed since C and D registered.'},
+  {q:'Today is 2026-03-10. The query returns 0.25. Which fix gives an honest 7-day FTD conversion?',o:['Add reg_date &lt; CURRENT_DATE - 7: the 7-day window of C and D hasn\'t closed yet','Replace reg_date + 7 with reg_date + INTERVAL \'7 days\': date + 7 doesn\'t add days','Wrap ftd_date in COALESCE(ftd_date, CURRENT_DATE): FILTER ignores NULLs','Replace &lt;= with &lt;: the condition includes day 8 and lowers conversion'],e:'After the fix only A and B remain, so 0.50. In PostgreSQL <code>date + 7</code> is exactly +7 days. COALESCE would give today\'s date to everyone who hasn\'t deposited: C and D (window still open) would become "FTD", B would not (2026-03-10 is after 2026-03-09), giving 0.75. Here day 0 is the registration day, so <code>&lt;= reg_date + 7</code> covers days 0–7. Some teams use <code>&lt; reg_date + 7</code> as the window; clarify.',w:'Count how many days have passed since C and D registered.'},
   {q:'What does the query return?',o:['4','3','2','5'],e:'JOIN multiplies rows: A gives 3 rows, B gives 1, C drops out (INNER JOIN). There are really 2 players — <code>COUNT(DISTINCT p.player_id)</code>. A LEFT JOIN would give 5.',w:'Count rows after the JOIN, not players.'},
   {q:'What does the query return (classic D7)?',o:['1.00','0.50','0.75','0.25'],e:'The correct D7 is 2 of 4 = 0.50, but WHERE on a right-table column drops B and D, turning the LEFT JOIN into an INNER one: 2 / 2 = 1.00. Move the condition into <code>ON</code>.',w:'Check which cohort rows remain after WHERE.'},
   {q:'We wanted each player\'s first deposit. What does the query return?',o:['1 row: B, $10','2 rows: A $50 and B $10','1 row: A, $50','2 rows: A $20 and B $30'],e:'Without <code>PARTITION BY player_id</code> numbering runs over the whole table, so rn = 1 only for the earliest deposit — B at 08:00.',w:'Without PARTITION BY there is one numbering for the whole table.'},
@@ -557,7 +562,7 @@ cases:[
       {t:'Ask to roll back the latest Android release',f:'Too early: you don\'t yet know the release is the cause or at which step it broke.'},
       {t:'Compare Android traffic by channel',f:'Possible, but a sharp drop on one platform is more often tied to a product event. First — when it started.'}]},
     {q:'It coincides with the release. How do you localise the problem?',o:[
-      {t:'Break down the Android funnel: KYC, deposit attempt, successful deposit, by app version',r:'KYC unchanged. Deposit attempts unchanged. Successful deposits −45%, only on version 3.14.'},
+      {t:'Break down the Android funnel: KYC, deposit attempt, successful deposit, by app version',r:'KYC unchanged. Deposit attempts unchanged. Successful deposits −43%, only on version 3.14.'},
       {t:'Ask dev to roll back 3.14',f:'The team decides on a rollback; you first need to show where exactly it broke.'},
       {t:'Break Android down by geo',f:'Geos were already checked — no anomalies. You need a funnel step.'}]},
     {q:'What is the most likely hypothesis?',o:[
@@ -565,15 +570,15 @@ cases:[
       {t:'Worse traffic on Android',f:'Then all steps would drop, not just successful deposits, and it wouldn\'t coincide with the release.'},
       {t:'A PSP failure unrelated to the release',f:'Then iOS and web would suffer too, and they are stable. The problem is only in version 3.14.'}]},
     {q:'Manager: "How much are we losing on this?" Average NGR per player in the first 30 days after FTD is $60.',o:[
-      {t:'≈ $24,000 a week: 4,500 Android registrations × −9 pp ≈ 400 lost FTDs × $60. That\'s ≈ $3,500 a day',r:'Loss ≈ $24k a week, ≈ $3.5k for every day of waiting. An argument for a quick fix or rollback, not "let\'s see next week".'},
+      {t:'≈ $24,000 a week: 4,500 Android registrations × −9 pp ≈ 400 lost FTDs × $60. That\'s ≈ $3,500 a day',r:'Loss ≈ $24k a week, ≈ $3.5k for every day of waiting. An argument for a quick hotfix or a feature flag, not "let\'s see next week".'},
       {t:'≈ $270,000: 4,500 Android registrations × $60',f:'You\'re counting everyone who registered on Android. Only the FTDs that disappeared are lost: 4,500 × 9 pp ≈ 400.'},
       {t:'Impossible to estimate without an A/B test',f:'The order of magnitude can and should be estimated right away: lost FTDs × FTD value. That defines the urgency.'}]},
     {q:'Manager: "Why not roll back 3.14 right now, without waiting for the logs?"',o:[
-      {t:'If the rollback is cheap and safe — yes, in parallel with log analysis: every day costs ≈ $3.5k and the problem is clearly localised in 3.14. Before rolling back, check that 3.14 has no critical fixes (security, regulatory requirements)',r:'Decision: roll back today, logs in parallel, fix in the next version.'},
-      {t:'No, first we must prove the cause 100%',f:'When the loss is ≈ $3.5k a day and the problem is clearly in one version, waiting for full proof costs more than rolling back.'},
-      {t:'Yes, roll back all recent releases on all platforms',f:'iOS and web are stable — you\'d touch what works.'}]},
+      {t:'Yes, without waiting for the logs: halt the 3.14 rollout and turn off the new payment form with a feature flag (or ship a hotfix), analysing the logs in parallel. Every day costs ≈ $3.5k, and the problem is clearly in 3.14. A mobile app can\'t be rolled back instantly: anyone who already has 3.14 stays on it until they update. Before the hotfix, check that 3.14 has no critical fixes (security, regulatory requirements)',r:'Decision: today we halt the rollout and turn off the new form with a feature flag, logs in parallel, the fix goes into a hotfix.'},
+      {t:'No, first we must prove the cause 100%',f:'When the loss is ≈ $3.5k a day and the problem is clearly in one version, waiting for full proof costs more than halting the rollout and turning off the form.'},
+      {t:'Yes, halt the rollout of all recent releases on all platforms',f:'iOS and web are stable — you\'d touch what works.'}]},
     {q:'How do you sum up for the manager?',o:[
-      {t:'What: conversion from 22% to 18%, the whole difference is Android 3.14, successful deposits −45%. So What: ≈ 400 FTDs and ≈ $24k NGR a week; hypothesis — payment step failure in the release. Now What: payment logs from dev today, fix or rollback, monitor conversion by version.',r:'Case closed ✔'},
+      {t:'What: conversion from 22% to 18%, the whole difference is Android 3.14, successful deposits −43%. So What: ≈ 400 FTDs and ≈ $24k NGR a week; hypothesis — payment step failure in the release. Now What: payment logs from dev today, hotfix or a feature flag, monitor conversion by version.',r:'Case closed ✔'},
       {t:'What: conversion dropped because of Android. So What: that\'s bad. Now What: we need to look into it.',f:'No numbers, money, hypothesis or concrete next steps.'},
       {t:'Walk through every analysis step in order in detail',f:'The manager needs a conclusion with numbers, not a chronology.'}]}
    ]},
@@ -646,34 +651,34 @@ cases:[
       {t:'Look at the game\'s total revenue',f:'Revenue over 2 weeks on 5% of players without normalisation says almost nothing.'},
       {t:'Say "yes" if player reviews are good',f:'You need success criteria in metrics; reviews are a supplement.'}]},
     {q:'Criteria are set. Next?',o:[
-      {t:'Check the sample size and window completeness: how many players have already had day 7',r:'1,800 players in the game, 1,100 with a full D7. Those who joined in the last 6 days aren\'t counted in D7.'},
+      {t:'Check the sample size and window completeness: how many players have already had day 7',r:'1,800 players in the game, 1,100 with a full D7. Those who joined in the last 7 days and today aren\'t counted in D7: their day 7 isn\'t over yet.'},
       {t:'Calculate D7 on all 1,800',f:'Some players haven\'t had day 7 yet — D7 will be artificially low.'},
       {t:'Run an A/B against the old game',f:'The question now isn\'t "which game is better" but whether the new game hits the benchmarks.'}]},
     {q:'The data is clear. How will you evaluate?',o:[
       {t:'Compare with benchmarks of previous launches on the same days of life',r:'D1: 34% vs median 32%. D7: 9% vs 13%. Share of players with a purchase: 3.2% vs 4.0%. ARPDAU: $0.38 vs $0.45.'},
       {t:'Compare with the company\'s most successful game',f:'Comparing with a record understates the result. The median of launches is fairer.'},
       {t:'Compare with long-time players of other games',f:'Long-time players have already been filtered. Compare on the same days of life.'}]},
-    {q:'D1 is above the benchmark, D7 below. What does it mean?',o:[
-      {t:'The game hooks well at the start, but players drop it between day 1 and day 7. I\'ll look for where exactly in the game they leave',r:'Among players who left between D1 and D7, 52% stopped at level 7. In previous games — ~20%.'},
+    {q:'D1 is at the benchmark level, D7 below. What does it mean?',o:[
+      {t:'The start is on par with previous launches (D1 34% vs 32% is within noise, 95% CI ≈ ±2.2 pp), but players drop the game between day 1 and day 7. I\'ll look for where exactly they leave',r:'Among players who left between D1 and D7, 52% stopped at level 7. In previous games — ~20%.'},
       {t:'A 4 pp difference on 1,100 players is noise, ignore it',f:'With 1,100 players the 95% confidence interval for D7 is ≈ ±1.7 pp, i.e. 9% ± 1.7. The 13% median is far outside it — this isn\'t noise.'},
-      {t:'The game is bad, shut it down',f:'D1 is above the benchmark — the game has potential. First find where it loses players.'}]},
+      {t:'The game is bad, shut it down',f:'The start is no worse than previous launches: D1 34% vs 32%. First find where the game loses players.'}]},
     {q:'What is the hypothesis?',o:[
       {t:'At level 7 there is a difficulty spike or the content runs out, and players quit',r:'Hypothesis: difficulty spike at level 7. Check: time on the level, number of attempts, share of players buying boosters before level 7.'},
-      {t:'Players don\'t like the game\'s theme',f:'Then D1 would also drop, and it\'s above the benchmark.'},
+      {t:'Players don\'t like the game\'s theme',f:'Then D1 would have dropped already, and it holds at the median.'},
       {t:'The problem is payments',f:'Purchases are lower too (3.2% vs 4.0%), but the main loss is players who don\'t get past level 7.'}]},
     {q:'Manager: "So, do we roll it out to everyone?"',o:[
       {t:'Not yet: fix level 7 and run 2 more weeks of soft launch with the same criteria. Roll out if D7 is not below the median. Rolling out a weak version now would disappoint part of the audience',r:'Decision: fix level 7, repeat soft launch, criteria fixed in advance.'},
-      {t:'Yes, D1 is above the benchmark',f:'D7 and monetisation are below the benchmark. D1 alone doesn\'t guarantee success.'},
-      {t:'No, shut the game down',f:'The problem is local and fixable, and the game has a strong start.'}]},
+      {t:'Yes, D1 is no worse than previous launches',f:'D7 and monetisation are below the benchmark. D1 alone doesn\'t guarantee success.'},
+      {t:'No, shut the game down',f:'The problem is local and fixable: players drop off in one place, at level 7, while day one goes as in previous games.'}]},
     {q:'How do you sum up for the manager?',o:[
-      {t:'What: D1 34% (above the 32% median), but D7 9% vs 13%, 52% of those who left between D1 and D7 stopped at level 7. So What: a strong start, the problem is in one place in the game. Now What: fix level 7, 2 more weeks of soft launch, roll out if D7 is not below the median.',r:'Case closed ✔'},
+      {t:'What: D1 34% (on par with the 32% median), but D7 9% vs 13%, 52% of those who left between D1 and D7 stopped at level 7. So What: the start is on par with previous launches, the problem is in one place in the game. Now What: fix level 7, 2 more weeks of soft launch, roll out if D7 is not below the median.',r:'Case closed ✔'},
       {t:'The game is fine, we can roll it out',f:'No numbers and the weak D7 is ignored.'},
       {t:'We need more data',f:'There is enough data to find the problem and propose a next step.'}]}
    ]},
   {title:'Casino GGR dropped by 24%',intro:'Manager: "Last week\'s GGR is 24% below usual. What happened?"',
    steps:[
     {q:'Where do you start?',o:[
-      {t:'Clarify: GGR or NGR, currency, what we compare with, the whole vertical or specific games',r:'GGR specifically, USD, compared with the average of the 4 previous weeks (~$1.0M), the whole casino. This week ~$0.76M.'},
+      {t:'Clarify: GGR or NGR, currency, what we compare with, the whole vertical or specific games',r:'GGR specifically, based on actual payouts (bets − wins, including the jackpot payout), USD, compared with the average of the 4 previous weeks (~$1.0M), the whole casino. This week ~$0.76M.'},
       {t:'Say players are leaving for competitors',f:'Without data that\'s guessing.'},
       {t:'Break GGR down by game right away',f:'Possible later, but first — what exactly and what we compare with.'}]},
     {q:'Next?',o:[
@@ -717,7 +722,7 @@ EN_TEXT.expl={
     event:'A diagonal dropped: calendar week 8 is lower for <i>all</i> cohorts regardless of age. It\'s a product event on a specific date: release, incident, bonus rule change. Next step: what changed on that date.'},
   ggr:{
     players:'Only the "players" factor fell (~70), bets per player and hold are normal. Next — segments: channel, geo, platform; new or returning players.',
-    bets:'Same number of players, hold is normal, but bets per player are ~70. That\'s behaviour: fewer sessions or smaller bets. Next — break into sessions per player × bet per session, check VIPs and limits.',
+    bets:'Same number of players, hold is normal, but bets per player are ~70. That\'s behaviour: fewer sessions or smaller bets. Next — break into sessions per player × spins per session × average bet, check VIPs and limits.',
     hold:'Players and bets are normal, only hold fell (W6 ≈ 2.2%, W7 ≈ 1.2%) and came back in W8. That\'s volatility: a jackpot or a big win. Check the week\'s top wins and the contribution of a few high rollers. The product has nothing to do with it.'}
 };
 /* ---------- helpers ---------- */
@@ -843,7 +848,7 @@ const FU={
       o:['Продукт стабільний; GGR упав через менший приплив нових. Порахувати, чи окупався урізаний канал (CAC проти NGR)','Знизити hold, щоб утримати гравців','Терміново лагодити продукт','Це волатильність, нічого не робимо'],
       e:'Причина поза продуктом. Питання — чи варто повертати бюджет, і відповідь дає окупність каналу.'}],
     bets:[{q:'Гравців стільки ж, а ставки на гравця ~70. Як розкладеш далі?',
-      o:['Ставки на гравця = сесії на гравця × ставки за сесію; окремо VIP і решта','GGR = депозити − виведення','Подивлюсь лише на hold','Розібʼю гравців за датою реєстрації'],
+      o:['Ставки на гравця = сесії на гравця × спіни за сесію × середня ставка; окремо VIP і решта','GGR = депозити − виведення','Подивлюсь лише на hold','Розібʼю гравців за датою реєстрації'],
       e:'Так видно, що змінилось: частота гри чи розмір ставок, і в кого саме.'},
      {q:'VIP дають половину ставок і після нового ліміту ставлять на 60% менше. Що далі?',
       o:['Це пояснює все падіння (0.5 × 60% = 30%). Разом з compliance і VIP-командою оцінити, чи ліміт можна змінити','Зняти всі ліміти','Ігнорувати VIP — їх мало','Дати бонус усім гравцям'],
@@ -851,7 +856,7 @@ const FU={
     hold:[{q:'Падіння пояснює джекпот. Як звітувати GGR, щоб це не лякало щотижня?',
       o:['Показувати GGR з джекпотами і без них, а hold — поруч із теоретичним','Прибрати джекпоти з гри','Не показувати GGR менеджеру','Звітувати лише кількість гравців'],
       e:'Так видно і реальні гроші, і «здоровʼя» продукту без волатильності.'},
-     {q:'Hold упав на тижні 7 і повернувся на тижні 8. Що робиш з продуктом?',
+     {q:'Hold просів на тижнях 6–7 і повернувся на тижні 8. Що робиш з продуктом?',
       o:['Нічого не змінюю, моніторю hold наступні тижні','Знижую RTP','Вимикаю слот з джекпотом','Запускаю бонусну кампанію'],
       e:'Реагувати на одиничну волатильність продуктовими змінами — погане рішення.'}]
   },
@@ -1048,8 +1053,8 @@ function lowpolyBackdrop(svg,w,h){
     shown=counts.join(); counts.forEach((n,i)=>cntText[i].textContent=n);
     const [r,k,a,f]=counts;
     $('#fStats').innerHTML=stat(tr('Реєстрації','Registrations'),r)+stat('KYC',pct(k/r),tr('від реєстрацій','of registrations'))+stat(tr('Спроба депозиту','Deposit attempt'),pct(a/k),tr('від KYC','of KYC'))+stat('FTD',pct(f/a),tr('від спроб','of attempts'))+stat(tr('Загальна конверсія','Overall conversion'),pct(f/r),tr('FTD / реєстрації','FTD / registrations'));
-    nx.tick(r>=60);
-    if(mystery){ const enough=r>=60; $('#fOpts').querySelectorAll('button').forEach(b=>b.disabled=!enough||!!b.dataset.used); $('#fQuizHint').style.display=enough?'none':'block'; }
+    nx.tick(r>=200);
+    if(mystery){ const enough=r>=200; $('#fOpts').querySelectorAll('button').forEach(b=>b.disabled=!enough||!!b.dataset.used); $('#fQuizHint').style.display=enough?'none':'block'; }
   }
   let last=performance.now(), shown='', paused=false; const sec=svg.closest('section.ride');
   // Idle while the funnel ride is hidden or paused: no movement, no DOM writes.
@@ -1176,7 +1181,7 @@ function lowpolyBackdrop(svg,w,h){
   const NAMES=EN?EN_TEXT.names.ggr:{players:'Стало менше гравців',bets:'Гравці менше ставлять',hold:'Низький hold: волатильність / джекпот'};
   const EXPL=EN?EN_TEXT.expl.ggr:{
     players:'Впав тільки множник «гравці» (~70), ставки на гравця і hold у нормі. Далі — сегменти: канал, гео, платформа; нові чи старі гравці.',
-    bets:'Гравців стільки ж, hold у нормі, а ставки на гравця ~70. Це поведінка: менше сесій або менші ставки. Далі — розбити на сесії на гравця × ставку за сесію, глянути VIP і ліміти.',
+    bets:'Гравців стільки ж, hold у нормі, а ставки на гравця ~70. Це поведінка: менше сесій або менші ставки. Далі — розбити на сесії на гравця × спіни за сесію × середню ставку, глянути VIP і ліміти.',
     hold:'Гравці й ставки в нормі, впав лише hold (T6 ≈ 2.2%, T7 ≈ 1.2%), а на T8 повернувся. Це волатильність: джекпот або великий виграш. Перевірити топ-виграші тижня і внесок кількох хайролерів. Продукт тут ні до чого.'
   };
   $('#gMystery').onclick=()=>{ mystery=pick(['players','bets','hold']); nx.hide(); stop(); w=0; gen(); render();
@@ -1195,38 +1200,45 @@ function lowpolyBackdrop(svg,w,h){
    4. A/B
    ====================================================== */
 (function(){
-  const svg=$('#aSvg'); const PLAN=30, MAXD=45, BASE=0.10;
-  let eff=0, srm=false, mystery=null, day=0, nA=0,nB=0,cA=0,cB=0, ps=[], timer=null, decided=false;
+  const svg=$('#aSvg'); const PLAN=28, MAXD=45, BASE=0.10;
+  let eff=0, srm=false, mystery=null, day=0, nA=0,nB=0,cA=0,cB=0, ps=[], timer=null, decided=false, atPlan=null;
   const nx=nextCard('a','ab');
   function truth(){ return mystery||{eff,srm}; }
+  // p-value format: tile value «<0.001» / «0.xxx»; in text «p < 0.001» / «p = 0.xxx». CI as «[lo; hi]» in pp
+  // NB: non-breaking space, so «p = 0.013», «0.88 п.п.» and «95% ДІ [..]» never break across lines
+  const NB=' ', pV=p=>p<0.001?'<0.001':p.toFixed(3), pT=(lab,p)=>lab+NB+(p<0.001?'<'+NB+'0.001':'='+NB+p.toFixed(3));
+  const ciS=x=>'['+(x.lo*100).toFixed(2)+'; '+(x.hi*100).toFixed(2)+']', ppS=v=>v+NB+TX.pp;
   function zp(){ const pA=cA/nA, pB=cB/nB, pp=(cA+cB)/(nA+nB); const se=Math.sqrt(pp*(1-pp)*(1/nA+1/nB)); if(!se) return {p:1,diff:0,lo:0,hi:0};
     const z=(pB-pA)/se; const p=2*(1-Phi(Math.abs(z))); const se2=Math.sqrt(pA*(1-pA)/nA+pB*(1-pB)/nB); const diff=pB-pA;
     return {p,diff,lo:diff-1.96*se2,hi:diff+1.96*se2,pA,pB}; }
   function srmP(){ const n=nA+nB; if(!n) return 1; const e=n/2; const chi=((nA-e)**2+(nB-e)**2)/e; return 2*(1-Phi(Math.sqrt(chi))); }
   function stepD(){ if(day>=MAXD){ stop(); return; } day++; const t=truth();
-    const tot=Math.round(rnd(960,1040)); const shareB=t.srm?0.46:0.5; const b=binom(tot,shareB), a=tot-b;
-    nA+=a; nB+=b; cA+=binom(a,BASE); cB+=binom(b,BASE+t.eff); ps.push(zp().p); render(); }
+    const tot=Math.round(rnd(1020,1100)); const shareB=t.srm?0.46:0.5; const b=binom(tot,shareB), a=tot-b;
+    nA+=a; nB+=b; cA+=binom(a,BASE); cB+=binom(b,BASE+t.eff); ps.push(zp().p); if(day===PLAN) atPlan={r:zp(),sp:srmP()}; render(); }
   function draw(){ svg.innerHTML=''; const x0=50,x1=780,y0=20,y1=220; const X=d=>x0+(x1-x0)*d/MAXD; const Y=p=>y1-(y1-y0)*Math.min(1,p);
     S('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'#ffffffaa',stroke:'var(--ink)','stroke-width':1},svg);
     S('rect',{x:x0,y:Y(0.05),width:x1-x0,height:y1-Y(0.05),fill:'var(--bad)','fill-opacity':0.13},svg);
     S('line',{x1:x0,y1:Y(0.05),x2:x1,y2:Y(0.05),stroke:'var(--bad)','stroke-dasharray':'4 4'},svg);
     const l=S('text',{x:x1-4,y:Y(0.05)-4,'text-anchor':'end','font-size':12,fill:'var(--bad)'},svg); l.textContent='p = 0.05';
     S('line',{x1:X(PLAN),y1:y0,x2:X(PLAN),y2:y1,stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'6 4'},svg);
-    const pl=S('text',{x:X(PLAN)+4,y:y0+14,'font-size':12,'font-weight':700,fill:'var(--ink)'},svg); pl.textContent=tr('план: день 30','plan: day 30');
+    const pl=S('text',{x:X(PLAN)+4,y:y0+14,'font-size':12,'font-weight':700,fill:'var(--ink)'},svg); pl.textContent=tr('план: день 28','plan: day 28');
     [0,0.25,0.5,0.75,1].forEach(p=>{ const t=S('text',{x:x0-6,y:Y(p)+4,'text-anchor':'end','font-size':11,fill:'var(--ink2)'},svg); t.textContent=p; });
     [0,10,20,30,40].forEach(d=>{ const t=S('text',{x:X(d),y:y1+16,'text-anchor':'middle','font-size':11,fill:'var(--ink2)'},svg); t.textContent=d; });
     const tl=S('text',{x:x0,y:y1+34,'font-size':12,fill:'var(--ink2)'},svg); tl.textContent=tr('день тесту; вісь Y: p-value','test day; Y axis: p-value');
     if(ps.length){ let d=''; ps.forEach((p,i)=>d+=(i?' L':'M')+X(i+1)+' '+Y(p)); S('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2.5},svg);
       ps.forEach((p,i)=>{ if(p<0.05) S('polygon',{points:`${X(i+1)},${Y(p)-5} ${X(i+1)+5},${Y(p)} ${X(i+1)},${Y(p)+5} ${X(i+1)-5},${Y(p)}`,fill:'var(--bad)'},svg); }); }
   }
-  function render(){ draw(); if(!day){ $('#aStats').innerHTML=stat(tr('День','Day'),'0'); return; } const r=zp(), sp=srmP();
+  function render(){ draw(); const note=$('#aPlanNote'); note.classList.add('hidden'); if(!day){ $('#aStats').innerHTML=stat(tr('День','Day'),'0'); return; } const r=zp(), sp=srmP();
     const under=ps.filter(p=>p<0.05).length;
+    // after the plan: tiles show the current day, one line below shows the day-PLAN snapshot the decision uses
+    if(day>PLAN&&atPlan){ const a=atPlan.r, d=ppS((a.diff*100).toFixed(2)), ci=ciS(a), broken=atPlan.sp<0.001;
+      note.textContent=tr('Рішення на '+PLAN+'-й день (за планом): різниця '+d+' (95%'+NB+'ДІ'+NB+ci+'), '+pT('p',a.p)+', '+pT('SRM'+NB+'p',atPlan.sp)+(broken?', розподіл зламаний':'')+'.','Decision on day '+PLAN+' (as planned): difference '+d+' (95%'+NB+'CI'+NB+ci+'), '+pT('p',a.p)+', '+pT('SRM'+NB+'p',atPlan.sp)+(broken?', split is broken':'')+'.'); note.classList.remove('hidden'); }
     $('#aStats').innerHTML=stat(tr('День','Day'),day+tr(' / план ',' / plan ')+PLAN)+stat(tr('Гравців A / B','Players A / B'),fmt(nA)+' / '+fmt(nB))+stat(tr('Конверсія A / B','Conversion A / B'),pct(r.pA,2)+' / '+pct(r.pB,2))
-      +stat(tr('Різниця B − A','Difference B − A'),(r.diff*100).toFixed(2)+' '+TX.pp,tr('95% ДІ: ','95% CI: ')+(r.lo*100).toFixed(2)+' … '+(r.hi*100).toFixed(2))
-      +stat('p-value',r.p.toFixed(3),tr('z-test для пропорцій','z-test for proportions'))+stat('SRM p-value',sp<0.001?'<0.001':sp.toFixed(3),sp<0.01?tr('⚠ розподіл зламаний','⚠ split is broken'):tr('розподіл ок','split ok'))
+      +stat(tr('Різниця B − A','Difference B − A'),(r.diff*100).toFixed(2)+' '+TX.pp,tr('95% ДІ: ','95% CI: ')+'<span class="nw">'+ciS(r)+'</span>')
+      +stat('p-value',pV(r.p),tr('z-test для пропорцій','z-test for proportions'))+stat('SRM p-value',pV(sp),sp<0.001?tr('⚠ розподіл зламаний','⚠ split is broken'):tr('розподіл ок','split ok'))
       +stat(tr('Днів з p < 0.05','Days with p < 0.05'),under,tr('спокуса зупинитись','temptation to stop')); }
   function stop(){ clearInterval(timer); timer=null; $('#aPlay').textContent=TX.start; }
-  function reset(){ stop(); day=0;nA=nB=cA=cB=0;ps=[];decided=false; $('#aFb').className='fb'; nx.hide(); render(); }
+  function reset(){ stop(); day=0;nA=nB=cA=cB=0;ps=[];decided=false;atPlan=null; $('#aFb').className='fb'; nx.hide(); render(); }
   $('#aPlay').onclick=()=>{ if(timer){ stop(); return; } timer=setInterval(stepD,220); $('#aPlay').textContent=TX.pause; };
   $('#aStep').onclick=stepD; $('#aReset').onclick=reset;
   $('#aEff').onchange=e=>{ eff=+e.target.value; mystery=null; reset(); };
@@ -1236,21 +1248,23 @@ function lowpolyBackdrop(svg,w,h){
   document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{
     if(!day){ showFb($('#aFb'),'mid',tr('Спершу запусти тест.','Run the test first.')); return; }
     answered('ab','decision');
-    const t=truth(), dec=b.dataset.dec, r=zp(), sp=srmP(); const early=day<PLAN; let kind='no', msg='';
-    const real=tr('Насправді: ефект ','In fact: effect ')+(t.eff?('+'+t.eff*100+' '+TX.pp):'0')+tr(', SRM-баг: ',', SRM bug: ')+(t.srm?tr('так','yes'):tr('ні','no'))+'.';
-    const spS=sp<0.001?'<0.001':sp.toFixed(3), ci=(r.diff*100).toFixed(2)+' '+TX.pp+' ('+tr('ДІ ','CI ')+(r.lo*100).toFixed(2)+' … '+(r.hi*100).toFixed(2)+')';
-    if(t.srm && sp<0.01){ if(dec==='srm'){ kind='ok'; msg=tr('<b>Правильно.</b> SRM p = '+spS+': групи розподілені не 50/50, тож результатам не віримо. Шукати причину в рандомізації або логуванні.','<b>Correct.</b> SRM p = '+spS+': the groups are not split 50/50, so we don\'t trust the results. Look for the cause in randomisation or logging.'); award('ab-srm',3); }
-      else { msg=tr('<b>Стоп.</b> SRM p = '+spS+': розподіл зламаний. Спершу перевіряємо SRM, і лише потім дивимось на p-value метрики.','<b>Stop.</b> SRM p = '+spS+': the split is broken. Check SRM first, and only then look at the metric\'s p-value.'); } }
-    else if(dec==='srm'){ msg=t.srm? tr('<b>Рано.</b> SRM-баг є, але даних ще замало, щоб chi-square це показав (SRM p = '+sp.toFixed(3)+'). Ще кілька днів.','<b>Too early.</b> There is an SRM bug, but not enough data yet for chi-square to show it (SRM p = '+sp.toFixed(3)+'). A few more days.') : tr('<b>Ні.</b> SRM p = '+sp.toFixed(3)+': розподіл у нормі.','<b>No.</b> SRM p = '+sp.toFixed(3)+': the split is fine.'); }
+    const post=day>PLAN&&!!atPlan; // after the plan: decide on the day-PLAN snapshot, later data doesn't count
+    const t=truth(), dec=b.dataset.dec, r=post?atPlan.r:zp(), sp=post?atPlan.sp:srmP(); const early=day<PLAN; let kind='no', msg='';
+    const real=tr('Насправді: ефект ','In fact: effect ')+(t.eff?ppS('+'+t.eff*100):'0')+tr(', SRM-баг: ',', SRM bug: ')+(t.srm?tr('так','yes'):tr('ні','no'))+'.';
+    const spS=pT('SRM'+NB+'p',sp), pS=pT('p',r.p), ci=ppS((r.diff*100).toFixed(2))+' ('+tr('ДІ','CI')+NB+ciS(r)+')';
+    if(t.srm && sp<0.001){ if(dec==='srm'){ kind='ok'; msg=tr('<b>Правильно.</b> '+spS+': групи розподілені не 50/50, тож результатам не віримо. Шукати причину в рандомізації або логуванні.','<b>Correct.</b> '+spS+': the groups are not split 50/50, so we don\'t trust the results. Look for the cause in randomisation or logging.'); award('ab-srm',3); }
+      else { msg=tr('<b>Стоп.</b> '+spS+': розподіл зламаний. Спершу перевіряємо SRM, і лише потім дивимось на p-value метрики.','<b>Stop.</b> '+spS+': the split is broken. Check SRM first, and only then look at the metric\'s p-value.'); } }
+    else if(dec==='srm'){ msg=t.srm? tr('<b>Рано.</b> SRM-баг є, але даних ще замало, щоб chi-square це показав ('+spS+'). Ще кілька днів.','<b>Too early.</b> There is an SRM bug, but not enough data yet for chi-square to show it ('+spS+'). A few more days.') : tr('<b>Ні.</b> '+spS+': розподіл у нормі.','<b>No.</b> '+spS+': the split is fine.'); }
     else if(early){ kind='mid'; msg=tr('<b>Підглядання.</b> День '+day+' з '+PLAN+'. Рішення до запланованого кінця підвищує ризик хибного висновку. Поглянь на графік: в A/A p-value теж іноді падає нижче 0.05.','<b>Peeking.</b> Day '+day+' of '+PLAN+'. Deciding before the planned end raises the risk of a false conclusion. Look at the chart: in an A/A test the p-value also sometimes dips below 0.05.'); }
     else { // verdict by the pre-registered rule, not by the hidden truth
       const ruleShip=r.p<0.05&&r.diff>0; const right=ruleShip?dec==='ship':dec==='noship';
-      if(right){ kind='ok'; msg=tr('<b>Правильне рішення.</b> p = '+r.p.toFixed(3)+', різниця '+ci+'.','<b>Right decision.</b> p = '+r.p.toFixed(3)+', difference '+ci+'.'); award('ab-'+(t.eff?'ship':'noship'),3);
+      if(right){ kind='ok'; msg=tr('<b>Правильне рішення.</b> '+pS+', різниця '+ci+'.','<b>Right decision.</b> '+pS+', difference '+ci+'.'); award('ab-'+(t.eff?'ship':'noship'),3);
         if(t.eff>0 && !ruleShip) msg+='<br><br>'+tr('<b>Ефект насправді був, але тест його не побачив.</b> При power 80% таке стається приблизно в 1 з 5 тестів. «Не значуще» ≠ «ефекту немає»: дивись на довірчий інтервал.','<b>There was a real effect, but the test missed it.</b> With 80% power this happens in about 1 in 5 tests. "Not significant" ≠ "no effect": look at the confidence interval.');
         if(t.eff===0 && ruleShip) msg+='<br><br>'+tr('<b>Хибнопозитивний результат.</b> Ефекту не було, але p < 0.05: при α = 0.05 таке трапляється в ~5% тестів. Саме тому важливі guardrail-метрики і повторні тести.','<b>False positive.</b> There was no effect, but p < 0.05: with α = 0.05 this happens in ~5% of tests. That\'s why guardrail metrics and repeat tests matter.'); }
-      else { msg=tr('<b>Рішення не відповідає даним.</b> p = '+r.p.toFixed(3)+'. Рішення приймаємо за правилом, зафіксованим до старту.','<b>The decision doesn\'t match the data.</b> p = '+r.p.toFixed(3)+'. Decide by the rule fixed before the start.'); } }
+      else { msg=tr('<b>Рішення не відповідає даним.</b> '+pS+'. Рішення приймаємо за правилом, зафіксованим до старту.','<b>The decision doesn\'t match the data.</b> '+pS+'. Decide by the rule fixed before the start.'); } }
+    if(post) msg+='<br><br>'+tr('Рішення — за даними '+PLAN+'-го дня (за планом). Дані після плану на рішення не впливають.','The decision uses day '+PLAN+' data (as planned). Data after the plan doesn\'t affect the decision.');
     showFb($('#aFb'),kind,msg+'<br><span class="muted">'+real+'</span>');
-    if(!early || (t.srm && sp<0.01)){ const k=t.srm?'srm':(t.eff?'effect':'null'); if(!decided || nx.key!==k){ decided=true; nx.key=k; nx.open(k); } }
+    if(!early || (t.srm && sp<0.001)){ const k=t.srm?'srm':(t.eff?'effect':'null'); if(!decided || nx.key!==k){ decided=true; nx.key=k; nx.open(k); } }
   });
   render();
 })();
@@ -1265,7 +1279,7 @@ function lowpolyBackdrop(svg,w,h){
     if(!(p>0&&p<1&&d>0&&p+d<1&&n>0)){ $('#sOut').innerHTML=stat(tr('Помилка','Error'),tr('перевір значення','check the values')); return; }
     const lehr=16*p*(1-p)/(d*d), ex=exact(p,p+d); const mde=Math.sqrt(16*p*(1-p)/n);
     $('#sOut').innerHTML=stat(tr('Правило Лера','Lehr\'s rule'),fmt(lehr),tr('гравців на групу','players per group'))+stat(tr('Точна формула','Exact formula'),fmt(ex),tr('гравців на групу','players per group'))+stat(tr('Разом на тест','Total for the test'),fmt(ex*2),tr('2 групи','2 groups'));
-    $('#sOut2').innerHTML=stat(tr('Мінімальний помітний ефект','Minimum detectable effect'),(mde*100).toFixed(1)+' '+TX.pp,tr('з '+fmt(n)+' на групу (за Лером)','with '+fmt(n)+' per group (Lehr)'))+stat(tr('Тобто','I.e.'),tr('з ','from ')+pct(p,0)+tr(' до ',' to ')+pct(Math.min(1,p+mde),1));
+    $('#sOut2').innerHTML=stat(tr('Мінімальний помітний ефект','Minimum detectable effect'),(mde*100).toFixed(1)+' '+TX.pp,tr('з '+fmt(n)+' на групу (за Лером)','with '+fmt(n)+' per group (Lehr)'))+stat(tr('Тобто','I.e.'),tr('з ','from ')+pct(p,0)+tr(' до ',' to ')+pct(Math.min(1,p+mde),1));
     const svg=$('#sSvg'); svg.innerHTML=''; const max=Math.max(ex,n)*1.05; const W=740;
     [[tr('Є','Have'),n,'var(--s1)',10],[tr('Треба','Need'),ex,'var(--accent)',50]].forEach(([lab,v,c,y])=>{ const w=Math.max(4,W*v/max);
       S('polygon',{points:`50,${y} ${50+w},${y} ${50+w-8},${y+28} 50,${y+28}`,fill:c},svg);
@@ -1294,14 +1308,14 @@ function mcq(root, key, qs){
 
 mcq($('#sQuiz'),'sample',[
   {q:'D1 retention 30%, у тебе 2 000 гравців на групу. Який найменший ефект тест реально помітить (α 0.05, power 0.8)?',o:['≈ 4 п.п. (з 30% до 34%)','≈ 1 п.п.','≈ 0.5 п.п.','≈ 15 п.п.'],e:'√(16 × 0.3 × 0.7 / 2000) ≈ 0.041, тобто ≈ 4 п.п. Дрібніші покращення тест не побачить.',w:'Порахуй δ = √(16 × p(1−p) / n).'},
-  {q:'Нова гра в social casino, тестових гравців мало. Яка головна метрика буде найчутливішою?',o:['D1 retention або частка перших покупок','Дохід на гравця','LTV за 180 днів','NGR оператора'],e:'Бінарні метрики з високим baseline мають менший шум. Дохід на гравця шумний через «китів», а LTV за 180 днів ще просто немає.'},
+  {q:'Нова гра в social casino, тестових гравців мало. Яка головна метрика буде найчутливішою?',o:['D1 retention','Дохід на гравця','LTV за 180 днів','NGR оператора'],e:'D1 — бінарна метрика з високим baseline (~30%): найменше шуму й найменша потрібна вибірка. Частку перших покупок бери як вторинну метрику: при baseline 3–4% їй треба значно більше гравців. Дохід на гравця шумний через «китів», а LTV за 180 днів ще просто немає.'},
   {q:'Тест завершився: p = 0.21. Як правильно сформулювати висновок?',o:['Тест не виявив ефекту; ефект менший за MDE ми не виключаємо — дивимось на довірчий інтервал','Ефекту немає, B не працює','B гірший за A','Треба продовжити тест, поки p не стане < 0.05'],e:'«Не значуще» ≠ «ефекту немає». А продовжувати до p < 0.05 — це підглядання.'},
   {q:'A/B неможливий: гравців замало, а гру треба оцінити за 2 тижні. Що робиш?',o:['Порівнюю D1/D7, частку перших покупок і ARPDAU з бенчмарками попередніх запусків','Запускаю A/B на 200 гравців і дивлюсь p-value','Оцінюю тільки за доходом за перший день','Нарізаю гравців на сегменти й шукаю, де спрацювало'],e:'Для запуску гри порівняння з попередніми запусками за ті самі дні життя часто дає більше, ніж слабкий A/B.'},
   {q:'Що з цього — best practice саме ДО старту тесту?',o:['Зафіксувати метрику, тривалість і правило рішення','Перевіряти p-value щодня','Додати якомога більше груп','Обрати сегменти після результатів'],e:'Дизайн фіксується заздалегідь, інакше результат легко «підігнати».'}
 ]);
 
 mcq($('#qForm'),'form',[
-  {q:'Retention D7 (classic) — це…',o:['частка когорти, активна рівно на 7-й день після реєстрації','частка когорти, активна хоча б раз у дні 1–7','активні за 7 днів / усі зареєстровані за весь час','DAU / MAU'],e:'Classic — рівно день N. Rolling — будь-який із днів 1–N. Кажи, який рахуєш.'},
+  {q:'Retention D7 (classic) — це…',o:['частка когорти, активна рівно на 7-й день після реєстрації','частка когорти, активна хоча б раз у дні 1–7','активні за 7 днів / усі зареєстровані за весь час','DAU / MAU'],e:'Classic — рівно день N. Rolling — день N або будь-який пізніший. «Хоча б раз у дні 1–N» — це return retention. Кажи, який рахуєш.'},
   {q:'Конверсія в FTD — це…',o:['FTD / реєстрації за обране вікно (наприклад, 7 днів)','депозити / відвідувачі сайту','FTD / усі депозити','гравці, що повернулись / FTD'],e:'Уточнюй вікно і знаменник.'},
   {q:'ARPU — це…',o:['дохід / активні користувачі','дохід / платники','дохід / зареєстровані за весь час','LTV / CAC'],e:'ARPPU — дохід / платники.'},
   {q:'Як пов\'язані ARPU і ARPPU?',o:['ARPU = частка платників × ARPPU','ARPU = ARPPU − частка платників','ARPU = ARPPU / LTV','ARPPU = ARPU × churn'],e:'Тому ARPU може впасти через конверсію в платника, а може — через менший чек.'},
@@ -1325,7 +1339,7 @@ mcq($('#qSql'),'sql',[
 SELECT COUNT(*) FILTER (WHERE ftd_date <= reg_date + 7)::numeric
        / COUNT(*) AS conv_7d
 FROM players
-WHERE reg_date >= DATE '2026-03-01';`),o:['Додати reg_date &lt; CURRENT_DATE - 7: у C і D 7-денне вікно ще не закрилось','Замінити reg_date + 7 на reg_date + INTERVAL \'7 days\': date + 7 додає не дні','Обгорнути ftd_date у COALESCE(ftd_date, CURRENT_DATE): FILTER не враховує NULL','Замінити &lt;= на &lt;: умова захоплює 8-й день і занижує конверсію'],e:'Після правки лишаються A і B, тож 0.50. У PostgreSQL <code>date + 7</code> — це саме +7 днів. COALESCE поставив би сьогоднішню дату тим, хто ще не депонував: C і D (вікно ще відкрите) стали б «FTD», B ні (2026-03-10 пізніше за 2026-03-09), і дав би 0.75.',w:'Подивись, скільки днів минуло від реєстрації C і D до сьогодні.'},
+WHERE reg_date >= DATE '2026-03-01';`),o:['Додати reg_date &lt; CURRENT_DATE - 7: у C і D 7-денне вікно ще не закрилось','Замінити reg_date + 7 на reg_date + INTERVAL \'7 days\': date + 7 додає не дні','Обгорнути ftd_date у COALESCE(ftd_date, CURRENT_DATE): FILTER не враховує NULL','Замінити &lt;= на &lt;: умова захоплює 8-й день і занижує конверсію'],e:'Після правки лишаються A і B, тож 0.50. У PostgreSQL <code>date + 7</code> — це саме +7 днів. COALESCE поставив би сьогоднішню дату тим, хто ще не депонував: C і D (вікно ще відкрите) стали б «FTD», B ні (2026-03-10 пізніше за 2026-03-09), і дав би 0.75. Тут day 0 — день реєстрації, тож <code>&lt;= reg_date + 7</code> охоплює дні 0–7. У деяких командах вікно — <code>&lt; reg_date + 7</code>; уточнюй.',w:'Подивись, скільки днів минуло від реєстрації C і D до сьогодні.'},
   {q:'Що поверне запит?',code:esc(`-- players:  A, B, C
 -- sessions: A, A, A, B      (C has no sessions)
 SELECT COUNT(*) AS players
@@ -1382,7 +1396,7 @@ WHERE week >= DATE '2026-02-09';`),o:['NULL','−1.0','0','17.0'],e:'WHERE ви�
         {t:'Попрошу відкотити останній реліз Android',f:'Рано: ти ще не знаєш, що причина в релізі, і не знаєш, на якому кроці зламалось.'},
         {t:'Порівняю Android-трафік за каналами',f:'Можна, але різке падіння на одній платформі частіше пов\'язане з подією в продукті. Спершу — коли почалось.'}]},
       {q:'Збіг з релізом. Як локалізувати проблему?',o:[
-        {t:'Розкладу Android-воронку: KYC, спроба депозиту, успішний депозит, за версією апки',ok:1,r:'KYC без змін. Спроби депозиту без змін. Успішні депозити −45% тільки на версії 3.14.'},
+        {t:'Розкладу Android-воронку: KYC, спроба депозиту, успішний депозит, за версією апки',ok:1,r:'KYC без змін. Спроби депозиту без змін. Успішні депозити −43% тільки на версії 3.14.'},
         {t:'Попрошу dev відкотити 3.14',f:'Рішення про відкат приймає команда, а тобі спершу треба показати, де саме зламалось.'},
         {t:'Розіб\'ю Android за гео',f:'Гео вже перевірили — без аномалій. Потрібен крок воронки.'}]},
       {q:'Яка найімовірніша гіпотеза?',o:[
@@ -1390,15 +1404,15 @@ WHERE week >= DATE '2026-02-09';`),o:['NULL','−1.0','0','17.0'],e:'WHERE ви�
         {t:'Гірший трафік на Android',f:'Тоді просіли б усі кроки, а не лише успішний депозит, і не збіглось би з релізом.'},
         {t:'Збій у PSP, не пов\'язаний з релізом',f:'Тоді постраждали б і iOS та web, а вони стабільні. Проблема лише у версії 3.14.'}]},
       {q:'Менеджер: «Скільки ми на цьому втрачаємо?» Середній NGR гравця за перші 30 днів після FTD — $60.',o:[
-        {t:'≈ $24 000 на тиждень: 4 500 реєстрацій Android × −9 п.п. ≈ 400 втрачених FTD × $60. Це ≈ $3 500 на день',ok:1,r:'Втрати ≈ $24k на тиждень, ≈ $3.5k на кожен день очікування. Аргумент за швидкий фікс або відкат, а не за «подивимось наступного тижня».'},
+        {t:'≈ $24 000 на тиждень: 4 500 реєстрацій Android × −9 п.п. ≈ 400 втрачених FTD × $60. Це ≈ $3 500 на день',ok:1,r:'Втрати ≈ $24k на тиждень, ≈ $3.5k на кожен день очікування. Аргумент за швидкий hotfix або feature flag, а не за «подивимось наступного тижня».'},
         {t:'≈ $270 000: 4 500 реєстрацій Android × $60',f:'Ти рахуєш усіх, хто зареєструвався на Android. Втрачені тільки ті FTD, яких не стало: 4 500 × 9 п.п. ≈ 400.'},
         {t:'Без A/B-тесту оцінити неможливо',f:'Порядок величини можна і треба оцінити одразу: втрачені FTD × цінність FTD. Саме це визначає терміновість.'}]},
       {q:'Менеджер: «Чому б не відкотити 3.14 прямо зараз, не чекаючи логів?»',o:[
-        {t:'Якщо відкат дешевий і безпечний — так, паралельно з аналізом логів: кожен день коштує ≈ $3.5k, а проблема чітко локалізована у 3.14. Перед відкатом перевірити, що в 3.14 немає критичних фіксів (безпека, регуляторні вимоги)',ok:1,r:'Рішення: відкат сьогодні, логи паралельно, фікс у наступній версії.'},
-        {t:'Ні, спершу треба на 100% довести причину',f:'Коли втрати ≈ $3.5k на день і проблема чітко в одній версії, чекати повного доказу дорожче, ніж відкотити.'},
-        {t:'Так, відкочуємо всі останні релізи на всіх платформах',f:'iOS і web стабільні — так зачепиш те, що працює.'}]},
+        {t:'Так, не чекаючи логів: зупинити rollout 3.14 і вимкнути нову форму оплати через feature flag (або випустити hotfix), паралельно розбирати логи. Кожен день коштує ≈ $3.5k, а проблема чітко в 3.14. Мобільна апка не відкочується миттєво: у кого 3.14 вже стоїть, лишиться на ній до оновлення. Перед hotfix перевірити, що в 3.14 немає критичних фіксів (безпека, регуляторні вимоги)',ok:1,r:'Рішення: сьогодні зупиняємо rollout і вимикаємо нову форму через feature flag, логи паралельно, фікс у hotfix.'},
+        {t:'Ні, спершу треба на 100% довести причину',f:'Коли втрати ≈ $3.5k на день і проблема чітко в одній версії, чекати повного доказу дорожче, ніж зупинити rollout і вимкнути форму.'},
+        {t:'Так, зупиняємо rollout усіх останніх релізів на всіх платформах',f:'iOS і web стабільні — так зачепиш те, що працює.'}]},
       {q:'Як підсумуєш для менеджера?',o:[
-        {t:'What: конверсія з 22% до 18%, уся різниця — Android 3.14, успішні депозити −45%. So What: ≈ 400 FTD і ≈ $24k NGR на тиждень; гіпотеза — збій платіжного кроку в релізі. Now What: логи платежів з dev сьогодні, фікс або відкат, моніторинг конверсії по версіях.',ok:1,r:'Кейс закрито ✔'},
+        {t:'What: конверсія з 22% до 18%, уся різниця — Android 3.14, успішні депозити −43%. So What: ≈ 400 FTD і ≈ $24k NGR на тиждень; гіпотеза — збій платіжного кроку в релізі. Now What: логи платежів з dev сьогодні, hotfix або feature flag, моніторинг конверсії по версіях.',ok:1,r:'Кейс закрито ✔'},
         {t:'What: конверсія впала через Android. So What: це погано. Now What: треба розібратись.',f:'Немає цифр, грошей, гіпотези і конкретних наступних кроків.'},
         {t:'Детально розповім усі кроки аналізу по черзі',f:'Менеджеру потрібен висновок з цифрами, а не хронологія.'}]}
      ]},
@@ -1471,34 +1485,34 @@ WHERE week >= DATE '2026-02-09';`),o:['NULL','−1.0','0','17.0'],e:'WHERE ви�
         {t:'Подивлюсь загальний дохід гри',f:'Дохід за 2 тижні на 5% гравців без нормалізації майже нічого не каже.'},
         {t:'Скажу «так», якщо відгуки гравців хороші',f:'Потрібні критерії успіху в метриках, а відгуки — додатково.'}]},
       {q:'Критерії є. Далі?',o:[
-        {t:'Перевірю розмір вибірки і повноту вікон: у скількох гравців уже був 7-й день',ok:1,r:'У грі 1 800 гравців, повний D7 — у 1 100. Тих, хто прийшов в останні 6 днів, не враховуємо в D7.'},
+        {t:'Перевірю розмір вибірки і повноту вікон: у скількох гравців уже був 7-й день',ok:1,r:'У грі 1 800 гравців, повний D7 — у 1 100. Тих, хто прийшов за останні 7 днів і сьогодні, у D7 не враховуємо: їхній 7-й день ще не закінчився.'},
         {t:'Порахую D7 на всіх 1 800',f:'У частини гравців 7-го дня ще не було — D7 буде штучно занижений.'},
         {t:'Запущу A/B проти старої гри',f:'Зараз питання не «яка гра краща», а чи досягає нова гра бенчмарків.'}]},
       {q:'Дані зрозумілі. Як оцінюватимеш?',o:[
         {t:'Порівняю з бенчмарками попередніх запусків за ті самі дні життя',ok:1,r:'D1: 34% проти медіани 32%. D7: 9% проти 13%. Частка гравців з покупкою: 3.2% проти 4.0%. ARPDAU: $0.38 проти $0.45.'},
         {t:'Порівняю з найуспішнішою грою компанії',f:'Порівняння з рекордом занижує оцінку. Медіана запусків чесніша.'},
         {t:'Порівняю зі старими гравцями інших ігор',f:'Старі гравці вже пройшли відсів. Порівнювати треба за ті самі дні життя.'}]},
-      {q:'D1 вищий за бенчмарк, а D7 нижчий. Що це означає?',o:[
-        {t:'Гра добре чіпляє на старті, але гравці кидають її між 1-м і 7-м днем. Шукатиму, де саме в грі вони відпадають',ok:1,r:'Серед гравців, які пішли між D1 і D7, 52% зупинилися на рівні 7. У попередніх іграх — ~20%.'},
+      {q:'D1 на рівні бенчмарку, а D7 нижчий. Що це означає?',o:[
+        {t:'Старт на рівні попередніх запусків (D1 34% проти 32% — у межах шуму, 95% ДІ ≈ ±2.2 п.п.), але гравці кидають гру між 1-м і 7-м днем. Шукатиму, де саме вони відпадають',ok:1,r:'Серед гравців, які пішли між D1 і D7, 52% зупинилися на рівні 7. У попередніх іграх — ~20%.'},
         {t:'Різниця 4 п.п. на 1 100 гравцях — шум, ігноруємо',f:'На 1 100 гравцях 95% довірчий інтервал для D7 ≈ ±1.7 п.п., тобто 9% ± 1.7. Медіана 13% далеко за його межами — це не шум.'},
-        {t:'Гра погана, закриваємо',f:'D1 вищий за бенчмарк — у гри є потенціал. Спершу знайди, де вона втрачає гравців.'}]},
+        {t:'Гра погана, закриваємо',f:'Старт не гірший за попередні запуски: D1 34% проти 32%. Спершу знайди, де гра втрачає гравців.'}]},
       {q:'Яка гіпотеза?',o:[
         {t:'На рівні 7 стрибок складності або закінчується контент, і гравці кидають гру',ok:1,r:'Гіпотеза: стрибок складності на рівні 7. Перевірка: час на рівні, кількість спроб, частка гравців, що купують бустери перед рівнем 7.'},
-        {t:'Гравцям не подобається тема гри',f:'Тоді впав би і D1, а він вищий за бенчмарк.'},
+        {t:'Гравцям не подобається тема гри',f:'Тоді просів би вже D1, а він тримається на рівні медіани.'},
         {t:'Проблема в платіжці',f:'Покупки теж нижчі (3.2% проти 4.0%), але головна втрата — гравці, які не доходять далі рівня 7.'}]},
       {q:'Менеджер: «То викочуємо на всіх?»',o:[
         {t:'Поки ні: виправити рівень 7 і ще 2 тижні soft launch з тими самими критеріями. Викочуємо, якщо D7 буде не нижчим за медіану. Якщо викотити слабку версію зараз, частина аудиторії розчарується в грі',ok:1,r:'Рішення: фікс рівня 7, повторний soft launch, критерії зафіксовані наперед.'},
-        {t:'Так, D1 вищий за бенчмарк',f:'D7 і монетизація нижчі за бенчмарк. D1 сам по собі не гарантує успіху.'},
-        {t:'Ні, закриваємо гру',f:'Проблема локальна і виправна, а старт у гри сильний.'}]},
+        {t:'Так, D1 не гірший за попередні запуски',f:'D7 і монетизація нижчі за бенчмарк. D1 сам по собі не гарантує успіху.'},
+        {t:'Ні, закриваємо гру',f:'Проблема локальна і виправна: гравці відпадають в одному місці, на рівні 7, а перший день проходить як у попередніх іграх.'}]},
       {q:'Як підсумуєш для менеджера?',o:[
-        {t:'What: D1 34% (вище медіани 32%), але D7 9% проти 13%, 52% тих, хто пішов між D1 і D7, зупинилися на рівні 7. So What: старт сильний, проблема в одному місці гри. Now What: виправити рівень 7, ще 2 тижні soft launch, викочуємо, якщо D7 не нижчий за медіану.',ok:1,r:'Кейс закрито ✔'},
+        {t:'What: D1 34% (на рівні медіани 32%), але D7 9% проти 13%, 52% тих, хто пішов між D1 і D7, зупинилися на рівні 7. So What: старт на рівні попередніх запусків, проблема в одному місці гри. Now What: виправити рівень 7, ще 2 тижні soft launch, викочуємо, якщо D7 не нижчий за медіану.',ok:1,r:'Кейс закрито ✔'},
         {t:'Гра нормальна, можна викочувати',f:'Немає цифр і не враховано слабкий D7.'},
         {t:'Потрібно більше даних',f:'Даних достатньо, щоб знайти проблему і запропонувати наступний крок.'}]}
      ]},
     {title:'GGR казино впав на 24%',ck:[[0],[1],[2,3],[3],[2],[2,3]],intro:'Менеджер: «GGR минулого тижня на 24% нижчий, ніж зазвичай. Що сталося?»',
      steps:[
       {q:'З чого почнеш?',o:[
-        {t:'Уточню: GGR чи NGR, валюта, з чим порівнюємо, вся вертикаль чи окремі ігри',ok:1,r:'Саме GGR, USD, порівняння з середнім за 4 попередні тижні (~$1.0M), усе казино. Цього тижня ~$0.76M.'},
+        {t:'Уточню: GGR чи NGR, валюта, з чим порівнюємо, вся вертикаль чи окремі ігри',ok:1,r:'Саме GGR по факту виплат (ставки − виграші, включно з виплатою джекпоту), USD, порівняння з середнім за 4 попередні тижні (~$1.0M), усе казино. Цього тижня ~$0.76M.'},
         {t:'Скажу, що гравці йдуть до конкурентів',f:'Без даних це вгадування.'},
         {t:'Одразу розіб\'ю GGR за іграми',f:'Можна згодом, але спершу — що саме і з чим порівнюємо.'}]},
       {q:'Далі?',o:[

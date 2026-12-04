@@ -16,7 +16,7 @@ module.exports = {
     await page.selectOption('#fScen', 'psp');
     ok('ride1 next-card waits for data', await vis(page, '#fNextHint') && !(await page.locator('#fNextQ button.opt').count()));
     if (!(await page.locator('#fPlay').textContent()).includes('⏸')) await page.click('#fPlay');
-    await page.waitForSelector('#fNextQ button.opt', { timeout: 60000 });
+    await page.waitForSelector('#fNextQ button.opt', { timeout: 90000 });
     ok('ride1 psp follow-up answered', (await answerAll(page, '#fNextQ')) === 2);
   },
   async ride2(page, ok) {

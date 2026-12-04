@@ -43,7 +43,7 @@ async function run(width, height, lang) {
   await openRide(page, 0); await overflow('ride1');
   await page.fill('#fSpeed', '5').catch(() => {});
   await page.click('#fMystery');
-  await page.waitForFunction(() => +document.querySelectorAll('#fSvg text')[1].textContent >= 60, null, { timeout: 60000 });
+  await page.waitForFunction(() => +document.querySelectorAll('#fSvg text')[1].textContent >= 200, null, { timeout: 90000 });
   ok('ride1 riddle answered', await clickUntilRight(page, '#fOpts') || await page.locator('#fFb.show').count());
   if (EXTRA && EXTRA.ride1) await EXTRA.ride1(page, ok);
   await overflow('ride1 after play');

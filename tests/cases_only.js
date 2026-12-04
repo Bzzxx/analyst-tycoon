@@ -8,17 +8,17 @@ const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 // case index → { uk|en: { has: [...], not: [...] } }
 const CASES = {
   0: { // reg → FTD conversion dropped (Android release)
-    uk: { has: ['Android 3.14', 'зламав форму оплати на Android', 'частка відправлених форм'], not: ['5.2', 'SDK', 'платіжний крок на'] },
-    en: { has: ['Android 3.14', 'broke the payment form on Android', 'share of submitted forms'], not: ['5.2', 'SDK', 'payment step on'] } },
+    uk: { has: ['Android 3.14', 'зламав форму оплати на Android', 'частка відправлених форм', '−43%', 'feature flag'], not: ['5.2', 'SDK', 'платіжний крок на', '−45%', 'відкат сьогодні'] },
+    en: { has: ['Android 3.14', 'broke the payment form on Android', 'share of submitted forms', '−43%', 'feature flag'], not: ['5.2', 'SDK', 'payment step on', '−45%', 'roll back today'] } },
   2: { // D7 retention dropped (welcome bonus)
     uk: { has: ['зі 100% до 50%', 'D7 з 30% до 18%', 'коротші перші сесії'], not: ['спін', 'з 12% до 6%', '24 год'] },
     en: { has: ['from 100% to 50%', 'D7 from 30% to 18%', 'shorter first sessions'], not: ['spins', 'from 12% to 6%', '24 hours'] } },
   3: { // social casino soft launch
-    uk: { has: ['52%', 'рівні 7', '~20%', '3.2%', '4.0%', '$0.38', '$0.45'], not: ['58%', 'рівень 5', 'рівні 5', 'рівня 5', '~25%', '2.1%', '$0.11'] },
-    en: { has: ['52%', 'level 7', '~20%', '3.2%', '4.0%', '$0.38', '$0.45'], not: ['58%', 'level 5', '~25%', '2.1%', '$0.11'] } },
+    uk: { has: ['52%', 'рівні 7', '~20%', '3.2%', '4.0%', '$0.38', '$0.45', 'на рівні медіани 32%', 'останні 7 днів'], not: ['58%', 'рівень 5', 'рівні 5', 'рівня 5', '~25%', '2.1%', '$0.11', 'вищий за бенчмарк', 'вище медіани', 'останні 6 днів'] },
+    en: { has: ['52%', 'level 7', '~20%', '3.2%', '4.0%', '$0.38', '$0.45', 'on par with the 32% median', 'last 7 days'], not: ['58%', 'level 5', '~25%', '2.1%', '$0.11', 'above the benchmark', 'above the 32% median', 'last 6 days'] } },
   4: { // casino GGR dropped (jackpot)
-    uk: { has: ['$250k', 'must-drop', '3.1%', '~$240k', '24%'], not: ['$310k', 'прогресивний', '2.8%', '~$300k', '30%'] },
-    en: { has: ['$250k', 'must-drop', '3.1%', '~$240k', '24%'], not: ['$310k', 'progressive', '2.8%', '~$300k', '30%'] } },
+    uk: { has: ['$250k', 'must-drop', '3.1%', '~$240k', '24%', 'по факту виплат'], not: ['$310k', 'прогресивний', '2.8%', '~$300k', '30%'] },
+    en: { has: ['$250k', 'must-drop', '3.1%', '~$240k', '24%', 'based on actual payouts'], not: ['$310k', 'progressive', '2.8%', '~$300k', '30%'] } },
 };
 const ONLY = process.env.CASES ? process.env.CASES.split(',').map(Number) : Object.keys(CASES).map(Number);
 
